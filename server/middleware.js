@@ -10,7 +10,7 @@ async function loadUser(req, res, next) {
   const token = parseCookies(req.headers.cookie)[config.cookieName];
   if (token) {
     const { rows } = await db.query(
-      `SELECT u.id, u.name, u.email, u.created_at
+      `SELECT u.id, u.name, u.email, u.role, u.created_at
          FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = $1 AND s.expires_at > now()`,
       [hashToken(token)]
@@ -22,6 +22,13 @@ async function loadUser(req, res, next) {
 
 function requireAuth(req, res, next) {
   if (!req.user) return next(new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue."));
+  next();
+}
+
+/** Admin-only API access: 401 when signed out, 403 for customers. */
+function requireAdmin(req, res, next) {
+  if (!req.user) return next(new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue."));
+  if (req.user.role !== "admin") return next(new ApiError(403, "FORBIDDEN", "This area is for the store owner."));
   next();
 }
 
@@ -51,4 +58,4 @@ function securityHeaders(req, res, next) {
   next();
 }
 
-module.exports = { loadUser, requireAuth, sameOriginWrites, securityHeaders };
+module.exports = { loadUser, requireAuth, requireAdmin, sameOriginWrites, securityHeaders };

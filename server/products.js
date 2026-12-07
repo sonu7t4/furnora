@@ -9,6 +9,9 @@ function stockStatus(qty) {
   return qty <= 0 ? "out_of_stock" : qty <= 5 ? "low_stock" : "in_stock";
 }
 
+/** pg returns DATE columns as local-midnight Dates; format them locally so the day never shifts. */
+const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 function toProduct(row) {
   return {
     id: row.id,
@@ -21,7 +24,7 @@ function toProduct(row) {
     price: row.price,
     rating: row.rating,
     reviews: row.reviews,
-    added: row.added instanceof Date ? row.added.toISOString().slice(0, 10) : row.added,
+    added: row.added instanceof Date ? localDate(row.added) : row.added,
     image: row.image,
     roomImage: row.room_image,
     description: row.description,

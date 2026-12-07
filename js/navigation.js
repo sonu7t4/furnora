@@ -161,7 +161,7 @@ const Navigation = (() => {
             (product) => `
             <li>
               <a class="search-result" href="product.html?id=${product.id}">
-                <img src="${product.image}" alt="" width="48" height="48" />
+                <img src="${escapeHtml(product.image)}" alt="" width="48" height="48" />
                 <span class="search-result__name">${escapeHtml(product.name)}</span>
                 <span class="search-result__price">${formatPrice(product.price)}</span>
               </a>

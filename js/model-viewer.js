@@ -103,7 +103,7 @@ const ModelViewer = (() => {
     // and show the product photograph, cropped to fill, until the model is ready.
     viewer.innerHTML = `
       <span slot="ar-button" hidden></span>
-      <img slot="poster" class="viewer__poster" src="${product.image}" alt="" />`;
+      <img slot="poster" class="viewer__poster" src="${escapeHtml(product.image)}" alt="" />`;
 
     const status = container.querySelector("[data-viewer-status]");
     const bar = container.querySelector("[data-viewer-progress]");
@@ -187,7 +187,7 @@ const ModelViewer = (() => {
           </div>
         </div>
         <div class="info-panel">
-          <p class="info-panel__title">${Icons.svg("circle-check")} Ready to place your ${product.shortName}</p>
+          <p class="info-panel__title">${Icons.svg("circle-check")} Ready to place your ${escapeHtml(product.shortName)}</p>
           <p>Point your camera at the ${model.placement === "wall" ? "wall" : "floor"} and move your phone slowly. When a surface is found, tap to place your piece.</p>
           <p class="info-panel__note">${Icons.svg("move", "icon--sm")} Drag to move · Use two fingers to rotate</p>
         </div>
@@ -208,7 +208,7 @@ const ModelViewer = (() => {
       content: `
         <div class="quick-view__stage" data-quick-stage></div>
         <div class="quick-view__meta">
-          <span class="meta-text">${product.finish}</span>
+          <span class="meta-text">${escapeHtml(product.finish)}</span>
           <span class="quick-view__price">${formatPrice(product.price)}</span>
         </div>
         ${getProductModel(product)?.ar ? `<button class="btn btn--primary btn--block" type="button" data-quick-ar>${Icons.svg("scan")}View in Your Room</button>` : ""}

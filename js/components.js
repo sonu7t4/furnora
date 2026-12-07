@@ -71,6 +71,7 @@ const UI = (() => {
           <a role="menuitem" href="account.html">${Icons.svg("user", "icon--sm")} My account</a>
           <a role="menuitem" href="wishlist.html">${Icons.svg("heart", "icon--sm")} Wishlist</a>
           <a role="menuitem" href="cart.html">${Icons.svg("bag", "icon--sm")} Cart</a>
+          ${Auth.isAdmin ? `<a role="menuitem" href="admin.html">${Icons.svg("sliders", "icon--sm")} Admin panel</a>` : ""}
           <button role="menuitem" type="button" data-logout>${Icons.svg("log-out", "icon--sm")} Sign out</button>
         </div>
       </div>`;
@@ -131,7 +132,7 @@ const UI = (() => {
           <a class="drawer__secondary" href="cart.html">${Icons.svg("bag")} Cart</a>
           ${
             Auth.isSignedIn
-              ? `<a class="drawer__secondary" href="account.html">${Icons.svg("user")} Account</a><button class="drawer__secondary" type="button" data-logout>${Icons.svg("log-out")} Sign out</button>`
+              ? `<a class="drawer__secondary" href="account.html">${Icons.svg("user")} Account</a>${Auth.isAdmin ? `<a class="drawer__secondary" href="admin.html">${Icons.svg("sliders")} Admin</a>` : ""}<button class="drawer__secondary" type="button" data-logout>${Icons.svg("log-out")} Sign out</button>`
               : `<a class="drawer__secondary" href="login.html">${Icons.svg("user")} Sign in</a>`
           }
         </div>
@@ -219,14 +220,16 @@ const UI = (() => {
      --------------------------------------------------------------------- */
 
   function productCard(product, variant = "default", index = 0) {
-    const url = `product.html?id=${product.id}`;
+    const url = `product.html?id=${encodeURIComponent(product.id)}`;
+    const name = escapeHtml(product.name);
+    const image = escapeHtml(product.image);
     const model = getProductModel(product);
     const saved = Store.isSaved(product.id);
     const isWishlist = variant === "wishlist";
 
     const topAction = isWishlist
-      ? `<button class="round-btn product-card__save" type="button" aria-label="Remove ${product.name} from wishlist" data-remove-saved="${product.id}">${Icons.svg("x")}</button>`
-      : `<button class="round-btn product-card__save${saved ? " is-saved" : ""}" type="button" aria-pressed="${saved}" aria-label="Save ${product.name} to wishlist" data-save="${product.id}">${Icons.svg("heart")}</button>`;
+      ? `<button class="round-btn product-card__save" type="button" aria-label="Remove ${name} from wishlist" data-remove-saved="${product.id}">${Icons.svg("x")}</button>`
+      : `<button class="round-btn product-card__save${saved ? " is-saved" : ""}" type="button" aria-pressed="${saved}" aria-label="Save ${name} to wishlist" data-save="${product.id}">${Icons.svg("heart")}</button>`;
 
     const bottomAction = isWishlist
       ? `<button class="btn btn--secondary btn--block" type="button" data-add-to-cart="${product.id}">Add to Cart</button>`
@@ -236,15 +239,15 @@ const UI = (() => {
       <article class="product-card${isWishlist ? " product-card--wishlist" : ""}" data-product-id="${product.id}" data-reveal style="--i:${index % 12}">
         <div class="product-card__media">
           <a class="product-card__image-link" href="${url}" tabindex="-1" aria-hidden="true">
-            <img class="product-card__image" src="${product.image}" alt="" loading="lazy" decoding="async" width="306" height="312" />
+            <img class="product-card__image" src="${image}" alt="" loading="lazy" decoding="async" width="306" height="312" />
           </a>
           ${topAction}
           ${model ? `<span class="ar-badge">${Icons.svg("box", "icon--xs")}${model.ar ? "AR Available" : "3D View"}</span>` : ""}
           <button class="btn btn--light product-card__quick" type="button" data-quick-view="${product.id}">Quick View</button>
         </div>
         <div class="product-card__info">
-          <h3 class="product-card__name"><a href="${url}">${product.name}</a></h3>
-          <p class="product-card__finish">${product.finish}</p>
+          <h3 class="product-card__name"><a href="${url}">${name}</a></h3>
+          <p class="product-card__finish">${escapeHtml(product.finish)}</p>
           <div class="product-card__meta">
             <span class="product-card__price">${formatPrice(product.price)}</span>
             <span class="product-card__rating" aria-label="Rated ${product.rating} out of 5 from ${product.reviews} reviews">★ ${product.rating} (${product.reviews})</span>
@@ -340,13 +343,13 @@ const UI = (() => {
     toast.innerHTML = `
       <div class="cart-toast__head">
         ${Icons.svg("circle-check")}
-        <p class="cart-toast__message">${product.shortName} is in your cart.</p>
+        <p class="cart-toast__message">${escapeHtml(product.shortName)} is in your cart.</p>
         <button class="icon-btn icon-btn--sm" type="button" aria-label="Dismiss" data-toast-close>${Icons.svg("x", "icon--sm")}</button>
       </div>
       <div class="cart-toast__item">
-        <img src="${product.image}" alt="" width="96" height="96" />
+        <img src="${escapeHtml(product.image)}" alt="" width="96" height="96" />
         <div>
-          <p class="cart-toast__name">${product.name}</p>
+          <p class="cart-toast__name">${escapeHtml(product.name)}</p>
           <p class="meta-text">${finish}</p>
           <p class="cart-toast__amount">${qty} × ${formatPrice(product.price)}</p>
         </div>

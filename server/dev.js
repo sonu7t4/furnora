@@ -28,6 +28,7 @@ async function main() {
   const db = require("./db");
   await db.migrate();
   await require("./seed").seed({ onlyIfEmpty: true });
+  await require("./model3d").resume();
 
   const server = require("./app").createApp().listen(config.port, () => console.log(`LUMINA running at http://localhost:${config.port}`));
 

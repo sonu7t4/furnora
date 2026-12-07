@@ -2,7 +2,7 @@
 const path = require("node:path");
 const express = require("express");
 const { ApiError } = require("./http");
-const { loadUser, requireAuth, sameOriginWrites, securityHeaders } = require("./middleware");
+const { loadUser, requireAuth, requireAdmin, sameOriginWrites, securityHeaders } = require("./middleware");
 
 const ROOT = path.join(__dirname, "..");
 
@@ -27,6 +27,7 @@ function createApp() {
   api.use("/cart", requireAuth, cart);
   api.use("/wishlist", requireAuth, wishlist);
   api.use("/notify", requireAuth, require("./routes/notify"));
+  api.use("/admin", requireAdmin, require("./routes/admin"));
   api.use((req, res, next) => next(new ApiError(404, "NOT_FOUND", "Unknown API route.")));
   app.use("/api", api);
 
@@ -35,12 +36,21 @@ function createApp() {
   for (const dir of ["css", "js", "assets"]) {
     app.use(`/${dir}`, express.static(path.join(ROOT, dir), staticOptions));
   }
-  const pages = new Set(["index", "shop", "product", "cart", "wishlist", "ar-viewer", "login", "signup", "account"]);
-  app.get(["/", "/:page.html"], (req, res, next) => {
-    const page = req.params.page || "index";
-    if (!pages.has(page)) return next();
+  const pages = new Set(["index", "shop", "product", "cart", "wishlist", "ar-viewer", "login", "signup", "account", "admin"]);
+  const sendPage = (page, res) => {
     res.set("Cache-Control", "no-cache");
     res.sendFile(path.join(ROOT, `${page}.html`));
+  };
+  app.get(["/", "/:page.html"], async (req, res, next) => {
+    const page = req.params.page || "index";
+    if (!pages.has(page)) return next();
+    if (page === "admin") {
+      // The admin page itself is owner-only, not just its API.
+      await new Promise((resolve, reject) => loadUser(req, res, (error) => (error ? reject(error) : resolve())));
+      if (!req.user) return res.redirect("/login.html?next=admin.html&reason=page");
+      if (req.user.role !== "admin") return res.status(403).type("html").send("<!doctype html><title>Not allowed</title><p>This area is for the store owner. <a href=\"/\">Back to LUMINA</a></p>");
+    }
+    sendPage(page, res);
   });
 
   app.use((req, res) => {

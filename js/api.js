@@ -20,8 +20,9 @@ const Api = (() => {
       response = await fetch(`/api${path}`, {
         method,
         credentials: "same-origin",
-        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        // FormData (file uploads) sets its own multipart Content-Type; everything else is JSON.
+        headers: body === undefined || body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
       });
     } catch (error) {
       throw new ApiError(0, "NETWORK", "We couldn't reach the server. Check your connection and try again.");
@@ -43,8 +44,13 @@ const Api = (() => {
   return {
     get: (path) => request("GET", path),
     post: (path, body) => request("POST", path, body ?? {}),
+    upload: (path, file) => {
+      const form = new FormData();
+      form.append("file", file);
+      return request("POST", path, form);
+    },
+    put: (path, body) => request("PUT", path, body ?? {}),
     patch: (path, body) => request("PATCH", path, body ?? {}),
-    put: (path) => request("PUT", path, {}),
     delete: (path) => request("DELETE", path),
   };
 })();

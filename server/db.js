@@ -20,6 +20,7 @@ const query = (text, params) => getPool().query(text, params);
 
 async function migrate() {
   await query(fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8"));
+  await require("./owner").ensureOwner();
 }
 
 async function close() {

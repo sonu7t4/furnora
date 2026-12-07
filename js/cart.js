@@ -28,7 +28,7 @@ const CartPage = (() => {
 
   function quantityControl(line) {
     return `
-      <div class="qty" aria-label="Quantity for ${line.product.name}">
+      <div class="qty" aria-label="Quantity for ${escapeHtml(line.product.name)}">
         <button class="qty__btn" type="button" data-line-id="${line.id}" data-line-step="-1" aria-label="Decrease quantity"${line.qty <= 1 ? " disabled" : ""}>${Icons.svg("minus", "icon--sm")}</button>
         <span class="qty__value" aria-live="polite">${line.qty}</span>
         <button class="qty__btn" type="button" data-line-id="${line.id}" data-line-step="1" aria-label="Increase quantity">${Icons.svg("plus", "icon--sm")}</button>
@@ -54,9 +54,9 @@ const CartPage = (() => {
         const finish = finishLabel(line.product, line.finish);
         return `
           <li class="cart-line">
-            <a class="cart-line__media" href="product.html?id=${line.id}"><img src="${line.product.image}" alt="${line.product.name}" width="148" height="148" loading="lazy" /></a>
+            <a class="cart-line__media" href="product.html?id=${line.id}"><img src="${escapeHtml(line.product.image)}" alt="${escapeHtml(line.product.name)}" width="148" height="148" loading="lazy" /></a>
             <div class="cart-line__details">
-              <h2 class="cart-line__name"><a href="product.html?id=${line.id}">${line.product.name}</a></h2>
+              <h2 class="cart-line__name"><a href="product.html?id=${line.id}">${escapeHtml(line.product.name)}</a></h2>
               <p class="cart-line__variant">${finish}</p>
               <p class="cart-line__unit">${formatPrice(line.product.price)} each</p>
             </div>

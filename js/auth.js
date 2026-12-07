@@ -89,5 +89,8 @@ const Auth = (() => {
     get isSignedIn() {
       return Boolean(user);
     },
+    get isAdmin() {
+      return Boolean(user && user.role === "admin");
+    },
   };
 })();

@@ -89,3 +89,28 @@ CREATE TABLE IF NOT EXISTS notify_requests (
   UNIQUE (product_id, email)
 );
 CREATE INDEX IF NOT EXISTS notify_requests_product_idx ON notify_requests (product_id);
+
+-- ---- Admin panel ----
+-- Roles: 'customer' (default) or 'admin' (the owner). The owner is seeded from ADMIN_EMAIL / ADMIN_PASSWORD on migrate.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'admin'));
+
+-- 'catalog' rows come from server/data/catalog.js and are refreshed by `npm run seed`; rows created or edited in the
+-- admin panel become 'admin' and are never overwritten or deleted by the seed.
+ALTER TABLE rooms      ADD COLUMN IF NOT EXISTS origin TEXT NOT NULL DEFAULT 'catalog';
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS origin TEXT NOT NULL DEFAULT 'catalog';
+ALTER TABLE products   ADD COLUMN IF NOT EXISTS origin TEXT NOT NULL DEFAULT 'catalog';
+
+-- Photo-to-3D generation jobs (the work runs server-side; see server/model3d.js).
+CREATE TABLE IF NOT EXISTS model_jobs (
+  id          BIGSERIAL PRIMARY KEY,
+  product_id  TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  provider    TEXT NOT NULL,
+  status      TEXT NOT NULL CHECK (status IN ('queued', 'running', 'succeeded', 'failed')),
+  external_id TEXT,
+  progress    INTEGER NOT NULL DEFAULT 0,
+  error       TEXT,
+  created_by  BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS model_jobs_product_idx ON model_jobs (product_id, id DESC);

@@ -16,13 +16,14 @@
     login: () => AuthPages.init("login"),
     signup: () => AuthPages.init("signup"),
     account: () => AccountPage.init(),
+    admin: () => AdminPage.init(),
   };
 
   /* Which header link is highlighted for each page. */
   const ACTIVE_NAV = { home: "home", shop: "shop", product: "shop" };
 
   /* Pages that only make sense for a signed-in account. */
-  const PROTECTED = new Set(["cart", "wishlist", "account"]);
+  const PROTECTED = new Set(["cart", "wishlist", "account", "admin"]);
 
   async function init() {
     const page = document.body.dataset.page;
@@ -33,6 +34,10 @@
 
     if (PROTECTED.has(page) && !Auth.isSignedIn) {
       Auth.redirectToLogin("page");
+      return;
+    }
+    if (page === "admin" && !Auth.isAdmin) {
+      location.replace("index.html"); // the server also refuses this page and every /api/admin route
       return;
     }
     if ((page === "login" || page === "signup") && Auth.isSignedIn) {
@@ -49,7 +54,7 @@
 
     await Store.init();
     UI.updateCounts();
-    Chatbot.init();
+    if (page !== "admin") Chatbot.init();
     document.addEventListener("store:change", () => {
       UI.updateCounts();
       syncSaveButtons();
