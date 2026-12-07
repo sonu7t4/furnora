@@ -1,0 +1,65 @@
+/* Express app: JSON API under /api plus the static storefront. */
+const path = require("node:path");
+const express = require("express");
+const { ApiError } = require("./http");
+const { loadUser, requireAuth, sameOriginWrites, securityHeaders } = require("./middleware");
+
+const ROOT = path.join(__dirname, "..");
+
+function createApp() {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
+
+  /* ---- API ---- */
+  const api = express.Router();
+  api.use(express.json({ limit: "10kb" }));
+  api.use(sameOriginWrites);
+  api.use((req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  api.use(loadUser);
+  api.use("/auth", require("./routes/auth"));
+  api.use("/catalog", require("./routes/catalog"));
+  const { cart, wishlist } = require("./routes/shop");
+  api.use("/cart", requireAuth, cart);
+  api.use("/wishlist", requireAuth, wishlist);
+  api.use((req, res, next) => next(new ApiError(404, "NOT_FOUND", "Unknown API route.")));
+  app.use("/api", api);
+
+  /* ---- Static storefront (explicit allow-list: server code and config are never served) ---- */
+  const staticOptions = { index: false, maxAge: require("./config").isProduction ? "1h" : 0 };
+  for (const dir of ["css", "js", "assets"]) {
+    app.use(`/${dir}`, express.static(path.join(ROOT, dir), staticOptions));
+  }
+  const pages = new Set(["index", "shop", "product", "cart", "wishlist", "ar-viewer", "login", "signup", "account"]);
+  app.get(["/", "/:page.html"], (req, res, next) => {
+    const page = req.params.page || "index";
+    if (!pages.has(page)) return next();
+    res.set("Cache-Control", "no-cache");
+    res.sendFile(path.join(ROOT, `${page}.html`));
+  });
+
+  app.use((req, res) => {
+    if (req.accepts("html")) res.status(404).sendFile(path.join(ROOT, "index.html"));
+    else res.status(404).end();
+  });
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((error, req, res, next) => {
+    if (error instanceof ApiError) {
+      return res.status(error.status).json({ error: { code: error.code, message: error.message, fields: error.fields } });
+    }
+    if (error.type === "entity.parse.failed" || error.type === "entity.too.large") {
+      return res.status(400).json({ error: { code: "BAD_JSON", message: "Invalid request body." } });
+    }
+    console.error(error);
+    res.status(500).json({ error: { code: "SERVER_ERROR", message: "Something went wrong on our side. Please try again." } });
+  });
+
+  return app;
+}
+
+module.exports = { createApp };

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your cart — LUMINA</title>
+    <meta name="description" content="Review the pieces in your LUMINA cart." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body data-page="cart">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section" data-cart-page>
+      <header class="page-header">
+        <p class="eyebrow">A little closer to home</p>
+        <h1 class="page-title">Your cart.</h1>
+        <p class="section-text" data-cart-intro></p>
+      </header>
+
+      <div class="cart">
+        <section class="cart__items" aria-labelledby="cart-items-heading">
+          <div class="cart__heading">
+            <h2 class="label-text" id="cart-items-heading" data-cart-heading-count>Your items</h2>
+            <span class="label-text" aria-hidden="true">Total</span>
+          </div>
+          <ul class="cart__lines" data-cart-lines></ul>
+          <div class="cart__empty">
+            <p class="section-text">Your cart is empty.</p>
+            <a class="btn btn--primary" href="shop.html">Explore Collection</a>
+          </div>
+          <a class="back-link" href="shop.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Continue Shopping</a>
+        </section>
+
+        <aside class="summary" aria-labelledby="summary-title">
+          <h2 class="summary__title" id="summary-title">Order summary</h2>
+          <dl class="summary__rows">
+            <div class="summary__row"><dt data-subtotal-label>Subtotal</dt><dd class="summary__amount" data-subtotal></dd></div>
+            <div class="summary__row"><dt>Delivery</dt><dd class="small-meta">At checkout</dd></div>
+            <div class="summary__row"><dt>Taxes</dt><dd class="small-meta">At checkout</dd></div>
+          </dl>
+          <hr class="divider" />
+          <div class="summary__total"><span>Total</span><span class="summary__total-amount" data-total></span></div>
+          <p class="caption-text">USD. Delivery and taxes are not included in this total.</p>
+          <button class="btn btn--primary btn--block" type="button" data-checkout>Proceed to Checkout</button>
+          <p class="caption-text">You’ll be able to review delivery options and your final total before placing an order.</p>
+        </aside>
+      </div>
+
+      <aside class="assist" aria-label="Help">
+        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-message"></use></svg>
+        <div>
+          <p class="assist__title">Need a little guidance?</p>
+          <p class="small-meta">Questions about dimensions, materials, or delivery? Contact our team at <a class="text-link" href="mailto:hello@lumina.example">hello@lumina.example</a>.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

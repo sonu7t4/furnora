@@ -1,0 +1,87 @@
+/* Product queries and row → API shape mapping. */
+const db = require("./db");
+
+const COLUMNS = `p.id, p.name, p.short_name, p.room_id, p.category_id, p.type, p.finish, p.price, p.rating::float AS rating,
+  p.reviews, p.added, p.image, p.room_image, p.description, p.dimensions, p.materials, p.finishes, p.specs, p.keywords, p.model`;
+
+function toProduct(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    shortName: row.short_name,
+    room: row.room_id,
+    category: row.category_id,
+    type: row.type,
+    finish: row.finish,
+    price: row.price,
+    rating: row.rating,
+    reviews: row.reviews,
+    added: row.added instanceof Date ? row.added.toISOString().slice(0, 10) : row.added,
+    image: row.image,
+    roomImage: row.room_image,
+    description: row.description,
+    dimensions: row.dimensions,
+    materials: row.materials,
+    finishes: row.finishes,
+    specs: row.specs,
+    keywords: row.keywords,
+    model: row.model,
+  };
+}
+
+const SORTS = {
+  newest: "p.added DESC, p.id",
+  "price-asc": "p.price ASC, p.id",
+  "price-desc": "p.price DESC, p.id",
+  popular: "p.reviews DESC, p.rating DESC, p.id",
+  "top-rated": "p.rating DESC, p.reviews DESC, p.id",
+};
+
+const escapeLike = (value) => value.replace(/[\\%_]/g, "\\$&");
+
+/** Filter + sort the catalogue. Every term in `q` must appear somewhere in the product's search text. */
+async function search({ q = "", room, category, minPrice, maxPrice, sort = "newest", limit = 100 } = {}) {
+  const where = [];
+  const params = [];
+  const add = (value) => params.push(value) && `$${params.length}`;
+
+  const terms = String(q).toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  if (terms.length) where.push(`p.search_text ILIKE ALL (${add(terms.map((t) => `%${escapeLike(t)}%`))}::text[])`);
+  if (room) where.push(`p.room_id = ${add(room)}`);
+  if (category) where.push(`p.category_id = ${add(category)}`);
+  if (Number.isFinite(minPrice)) where.push(`p.price >= ${add(minPrice)}`);
+  if (Number.isFinite(maxPrice)) where.push(`p.price <= ${add(maxPrice)}`);
+
+  const { rows } = await db.query(
+    `SELECT ${COLUMNS} FROM products p
+      ${where.length ? "WHERE " + where.join(" AND ") : ""}
+      ORDER BY ${SORTS[sort] || SORTS.newest}
+      LIMIT ${add(Math.min(Math.max(Math.trunc(limit) || 100, 1), 200))}`,
+    params
+  );
+  return rows.map(toProduct);
+}
+
+async function getById(id) {
+  const { rows } = await db.query(`SELECT ${COLUMNS} FROM products p WHERE p.id = $1`, [id]);
+  return rows[0] ? toProduct(rows[0]) : null;
+}
+
+/** Same category first, then same room, then the most popular items. */
+async function related(product, limit = 4) {
+  const { rows } = await db.query(
+    `SELECT ${COLUMNS} FROM products p
+      WHERE p.id <> $1
+      ORDER BY (p.category_id = $2) DESC, (p.room_id = $3) DESC, p.reviews DESC, p.id
+      LIMIT $4`,
+    [product.id, product.category, product.room, limit]
+  );
+  return rows.map(toProduct);
+}
+
+async function priceRange() {
+  const { rows } = await db.query("SELECT min(price)::int AS min, max(price)::int AS max FROM products");
+  return rows[0];
+}
+
+module.exports = { COLUMNS, toProduct, search, getById, related, priceRange, SORTS };

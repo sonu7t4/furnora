@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D &amp; AR viewer — LUMINA</title>
+    <meta name="description" content="Explore every angle in 3D and preview the piece in your room with Augmented Reality." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body data-page="viewer" class="viewer-page" data-viewer-page>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="viewer-header">
+      <div class="container viewer-header__inner">
+        <a class="wordmark wordmark--viewer" href="index.html">LUMINA</a>
+        <p class="viewer-header__label">The 3D &amp; AR experience</p>
+        <a class="icon-btn" href="product.html" aria-label="Close viewer" data-product-link><svg class="icon icon--lg" aria-hidden="true"><use href="#i-x"></use></svg></a>
+      </div>
+    </header>
+
+    <main id="main" class="container viewer-main">
+      <a class="back-link back-link--muted" href="product.html" data-product-link><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-left"></use></svg><span>Back to <span data-field="name"></span></span></a>
+
+      <div class="viewer-identity">
+        <h1 class="viewer-identity__title" data-field="name"></h1>
+        <p class="small-meta" data-field="finish-price"></p>
+      </div>
+
+      <div class="viewer-layout">
+        <div class="viewer-column">
+          <div class="viewer-stage" data-viewer-stage></div>
+          <p class="gesture-hint">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-hand"></use></svg>
+            <span class="gesture-hint__desktop">Drag to orbit · Scroll to zoom · Reset to return to the original view</span>
+            <span class="gesture-hint__touch">Drag to rotate · Pinch to zoom · Reset to start again</span>
+          </p>
+        </div>
+
+        <section class="ar-panel" aria-label="Room viewing">
+          <div class="ar-panel__identity">
+            <p class="eyebrow">Explore every angle</p>
+            <h2 class="viewer-title" data-field="name"></h2>
+            <p class="small-text" data-field="finish"></p>
+            <p class="ar-panel__price" data-field="price"></p>
+            <hr class="divider" />
+          </div>
+          <p class="small-text">Get a feel for the form, then imagine it in the room you call home.</p>
+          <p class="small-meta" data-field="dimensions"></p>
+          <button class="btn btn--primary btn--block" type="button" data-view-room><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>View in Your Room</button>
+          <p class="caption-text">Open on a compatible phone to launch room viewing. Camera access is required.</p>
+          <div class="guide-card">
+            <p class="guide-card__title"><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>Before you begin</p>
+            <p class="small-meta">Use a compatible phone in a well-lit room. Leave a clear area of floor for your furniture preview.</p>
+            <p class="guide-card__step"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-move"></use></svg>Allow camera access when your device asks.</p>
+          </div>
+          <p class="fine-print">Preview for guidance only. Always check measurements, colors, and clearances before ordering.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="viewer-footer">
+      <div class="container viewer-footer__inner">
+        <p>LUMINA / Considered living</p>
+        <button class="footer-link" type="button" data-info="ar-help">AR help</button>
+      </div>
+    </footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,116 @@
+/* ==========================================================================
+   LUMINA — Design tokens
+   Values taken from the Figma "Visual UI kit & interaction states" frame.
+   ========================================================================== */
+
+:root {
+  /* ---- Brand palette ---- */
+  --color-background: #f9f8f6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eeeae3;   /* sand panels, image wells, footer */
+  --color-text: #1a1a1a;            /* primary text */
+  --color-text-secondary: #555555;
+  --color-primary: #c86d51;         /* terracotta */
+  --color-primary-hover: #ae583f;
+  --color-primary-pressed: #914731;
+  --color-secondary: #6b705c;       /* olive */
+  --color-secondary-tint: #eef0e9;  /* selected dropdown option */
+  --color-border: #e5e2dc;
+  --color-on-dark: #ffffff;
+  --color-overlay: rgba(24, 23, 17, 0.55);
+
+  /* Finish swatches */
+  --swatch-oatmeal: #d9cdb9;
+  --swatch-taupe: #aa8970;
+  --swatch-olive: #666755;
+  --swatch-natural: #c9a679;
+
+  /* ---- Typography ---- */
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --fs-10: 0.625rem;   /* 10px  captions, badges */
+  --fs-11: 0.6875rem;  /* 11px  metadata, eyebrows */
+  --fs-12: 0.75rem;    /* 12px  utility */
+  --fs-13: 0.8125rem;  /* 13px  navigation, buttons */
+  --fs-14: 0.875rem;   /* 14px  body small */
+  --fs-15: 0.9375rem;  /* 15px  body */
+  --fs-17: 1.0625rem;
+  --fs-24: 1.5rem;
+  --fs-26: 1.625rem;
+  --fs-28: 1.75rem;
+  --fs-30: 1.875rem;
+
+  /* Display scale (desktop) — overridden in responsive.css */
+  --fs-hero: 4.5rem;        /* 72px */
+  --fs-page: 3.625rem;      /* 58px  cart / wishlist */
+  --fs-page-lg: 3.75rem;    /* 60px  shop */
+  --fs-section: 2.75rem;    /* 44px */
+  --fs-feature: 2.9375rem;  /* 47px  AR feature */
+  --fs-story: 3.25rem;      /* 52px  brand story */
+  --fs-product: 2.875rem;   /* 46px  product title */
+  --fs-viewer: 2.5rem;      /* 40px  AR viewer title */
+  --fs-related: 2.625rem;   /* 42px */
+  --fs-card-title: 1.5rem;  /* 24px  category card */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  --lh-tight: 1.12;
+  --lh-heading: 1.16;
+  --lh-snug: 1.4;
+  --lh-body: 1.65;
+  --lh-relaxed: 1.75;
+
+  --ls-heading: -0.6px;
+  --ls-hero: -1.2px;
+  --ls-eyebrow: 1.8px;
+  --ls-label: 1px;
+  --ls-wordmark: 4px;
+
+  /* ---- Spacing (4px based) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-18: 72px;
+  --space-20: 80px;
+  --space-22: 88px;
+  --space-24: 96px;
+
+  /* ---- Layout ---- */
+  --container-max: 1296px;
+  --gutter: 72px;               /* page side padding (desktop) */
+  --header-height: 92px;
+  --grid-gap: 24px;
+
+  /* ---- Shape ---- */
+  --radius-sm: 2px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.06);
+  --shadow-md: 0 8px 24px rgba(26, 26, 26, 0.08);
+  --shadow-lg: 0 24px 64px rgba(26, 26, 26, 0.16);
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --transition-fast: 150ms var(--ease);
+  --transition-base: 250ms var(--ease);
+  --transition-slow: 450ms var(--ease);
+
+  /* ---- Layers ---- */
+  --z-header: 50;
+  --z-drawer: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+}

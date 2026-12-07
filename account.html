@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your account — LUMINA</title>
+    <meta name="description" content="Review the pieces in your LUMINA cart." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body data-page="account">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section account" data-account-page>
+      <header class="page-header">
+        <p class="eyebrow">Your account</p>
+        <h1 class="page-title">Hello, <span data-field="first-name"></span>.</h1>
+      </header>
+      <div class="account__grid">
+        <section class="account__card profile" aria-labelledby="profile-title">
+          <span class="profile__avatar" aria-hidden="true" data-field="initial"></span>
+          <h2 class="block-title" id="profile-title" data-field="name"></h2>
+          <dl class="spec-list">
+            <div class="spec-row"><dt>Email</dt><dd data-field="email"></dd></div>
+            <div class="spec-row"><dt>Member since</dt><dd data-field="since"></dd></div>
+          </dl>
+          <button class="btn btn--secondary" type="button" data-logout>Sign out</button>
+        </section>
+        <section class="account__card" aria-label="Your lists">
+          <a class="account__link" href="cart.html"><span><strong>Cart</strong><span class="small-meta" data-field="cart-count"></span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="account__link" href="wishlist.html"><span><strong>Wishlist</strong><span class="small-meta" data-field="wishlist-count"></span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="account__link" href="shop.html"><span><strong>Keep browsing</strong><span class="small-meta">Explore the full collection</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

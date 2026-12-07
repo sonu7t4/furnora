@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your wishlist — LUMINA</title>
+    <meta name="description" content="The LUMINA pieces you have saved." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body data-page="wishlist">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" data-wishlist-page>
+      <div class="container page-section">
+        <header class="page-header">
+          <p class="eyebrow">Make room for what you love</p>
+          <h1 class="page-title">Your wishlist.</h1>
+          <p class="body-text">A few favorites, saved for a space that’s entirely yours.</p>
+        </header>
+
+        <div class="wishlist__bar">
+          <p class="wishlist__count"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-heart"></use></svg><span data-saved-count></span></p>
+          <p class="caption-text">Prices in USD</p>
+        </div>
+
+        <div class="product-grid product-grid--3" data-wishlist-grid></div>
+        <div class="wishlist__empty">
+          <p class="section-text">Nothing saved yet. Tap the heart on any piece to keep it here.</p>
+        </div>
+
+        <div class="wishlist__next">
+          <a class="btn btn--secondary" href="shop.html">Continue Exploring</a>
+          <p class="small-meta">Take your time. Compare finishes, explore in 3D, and find your perfect fit.</p>
+        </div>
+      </div>
+
+      <section class="reminder" aria-labelledby="wish-reminder-title">
+        <div class="container reminder__inner reminder__inner--icon">
+          <svg class="icon icon--xl" aria-hidden="true"><use href="#i-scan"></use></svg>
+          <div>
+            <h2 class="reminder__title" id="wish-reminder-title">Love it here. Imagine it at home.</h2>
+            <p class="section-text">Every saved piece is AR Available. Open a product to see it from every angle and preview it in your room.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>
