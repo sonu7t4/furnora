@@ -3,6 +3,7 @@ const config = require("./config");
 const db = require("./db");
 const { hashToken } = require("./security");
 const { ApiError, parseCookies } = require("./http");
+const { userColumns } = require("./users");
 
 /** Attach req.user (or null) from the session cookie. */
 async function loadUser(req, res, next) {
@@ -10,7 +11,7 @@ async function loadUser(req, res, next) {
   const token = parseCookies(req.headers.cookie)[config.cookieName];
   if (token) {
     const { rows } = await db.query(
-      `SELECT u.id, u.name, u.email, u.role, u.created_at
+      `SELECT ${userColumns("u")}
          FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = $1 AND s.expires_at > now()`,
       [hashToken(token)]

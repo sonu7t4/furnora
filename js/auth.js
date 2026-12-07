@@ -22,9 +22,15 @@ const Auth = (() => {
     return user;
   }
 
-  async function register(name, email, password) {
-    user = (await Api.post("/auth/register", { name, email, password })).user;
+  /** `extra` carries the optional profile fields (phone, addressStreet, dateOfBirth, ...). */
+  async function register(name, email, password, extra) {
+    user = (await Api.post("/auth/register", { ...extra, name, email, password })).user;
     return user;
+  }
+
+  /** Replace the cached user after the profile changes (keeps the header/account menu in step). */
+  function setUser(next) {
+    user = next;
   }
 
   async function logout() {
@@ -79,6 +85,7 @@ const Auth = (() => {
     init,
     login,
     register,
+    setUser,
     logout,
     safeNext,
     redirectToLogin,

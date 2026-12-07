@@ -26,6 +26,7 @@ function createApp() {
   const { cart, wishlist } = require("./routes/shop");
   api.use("/cart", requireAuth, cart);
   api.use("/wishlist", requireAuth, wishlist);
+  api.use("/profile", requireAuth, require("./routes/profile"));
   api.use("/notify", requireAuth, require("./routes/notify"));
   api.use("/admin", requireAdmin, require("./routes/admin"));
   api.use((req, res, next) => next(new ApiError(404, "NOT_FOUND", "Unknown API route.")));

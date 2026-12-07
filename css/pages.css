@@ -1253,3 +1253,68 @@
 .account__link span span {
   display: block;
 }
+
+/* Profile editing: placeholders for empty values, forms, grouped inputs. */
+.profile .spec-list[hidden],
+.profile .profile-form[hidden],
+.profile .form-actions [hidden] {
+  display: none;
+}
+
+.profile .spec-row dd {
+  overflow-wrap: anywhere;
+}
+
+[data-field].is-empty {
+  color: var(--color-text-muted, var(--color-text-secondary, #77706a));
+  font-style: italic;
+}
+
+.profile-form {
+  width: 100%;
+  gap: var(--space-4);
+}
+
+.profile-form--password {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.profile-form--password .field__control .input {
+  padding-right: 52px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.form-more {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form-more > summary {
+  cursor: pointer;
+  font-size: var(--fs-14, 0.875rem);
+  font-weight: 500;
+}
+
+.form-more > summary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.form-more[open] > summary {
+  margin-bottom: var(--space-2);
+}

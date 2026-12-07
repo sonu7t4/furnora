@@ -114,3 +114,12 @@ CREATE TABLE IF NOT EXISTS model_jobs (
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS model_jobs_product_idx ON model_jobs (product_id, id DESC);
+
+-- ---- User profile ----
+-- All optional; existing rows (and the seeded owner) simply keep NULLs.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone          TEXT CHECK (char_length(phone) <= 20);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address_street TEXT CHECK (char_length(address_street) <= 120);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address_city   TEXT CHECK (char_length(address_city) <= 60);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address_postal TEXT CHECK (char_length(address_postal) <= 12);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS date_of_birth  DATE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS residency      TEXT CHECK (char_length(residency) <= 60);

@@ -31,7 +31,7 @@ const UI = (() => {
     },
     privacy: {
       title: "Privacy policy",
-      body: "<p>We store your name, email address, cart and wishlist so they stay with your account. Passwords are hashed and never stored in readable form, and sign-in uses a secure, httpOnly session cookie.</p><p>We don't sell your data or use third-party trackers.</p>",
+      body: "<p>We store your name, email address, cart and wishlist so they stay with your account. If you choose to add them, we also keep your phone number, delivery address, date of birth and country of residence; they are optional, only visible to you, and you can edit or clear them any time from your account page. Passwords are hashed and never stored in readable form, and sign-in uses a secure, httpOnly session cookie.</p><p>We don't sell your data or use third-party trackers.</p>",
     },
     terms: {
       title: "Terms of use",

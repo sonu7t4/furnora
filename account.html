@@ -29,16 +29,102 @@
         <section class="account__card profile" aria-labelledby="profile-title">
           <span class="profile__avatar" aria-hidden="true" data-field="initial"></span>
           <h2 class="block-title" id="profile-title" data-field="name"></h2>
-          <dl class="spec-list">
+          <dl class="spec-list" data-profile-view>
             <div class="spec-row"><dt>Email</dt><dd data-field="email"></dd></div>
+            <div class="spec-row"><dt>Phone</dt><dd data-field="phone"></dd></div>
+            <div class="spec-row"><dt>Address</dt><dd data-field="address"></dd></div>
+            <div class="spec-row"><dt>Date of birth</dt><dd data-field="dateOfBirth"></dd></div>
+            <div class="spec-row"><dt>Residency</dt><dd data-field="residency"></dd></div>
             <div class="spec-row"><dt>Member since</dt><dd data-field="since"></dd></div>
           </dl>
-          <button class="btn btn--secondary" type="button" data-logout>Sign out</button>
+
+          <form class="form profile-form" novalidate hidden data-profile-form aria-label="Edit profile">
+            <div class="form-alert" role="alert" data-form-alert hidden></div>
+            <div class="field">
+              <label class="field__label" for="p-name">Full name</label>
+              <div class="field__control"><input class="input" id="p-name" name="name" type="text" autocomplete="name" required maxlength="60" aria-describedby="pe-name" /></div>
+              <p class="field__error" id="pe-name" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-email">Email</label>
+              <div class="field__control"><input class="input" id="p-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="pe-email" /></div>
+              <p class="field__error" id="pe-email" data-error-for="email"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-phone">Phone</label>
+              <div class="field__control"><input class="input" id="p-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" aria-describedby="pe-phone" /></div>
+              <p class="field__error" id="pe-phone" data-error-for="phone"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-street">Street address</label>
+              <div class="field__control"><input class="input" id="p-street" name="addressStreet" type="text" autocomplete="street-address" maxlength="120" aria-describedby="pe-street" /></div>
+              <p class="field__error" id="pe-street" data-error-for="addressStreet"></p>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field__label" for="p-city">City</label>
+                <div class="field__control"><input class="input" id="p-city" name="addressCity" type="text" autocomplete="address-level2" maxlength="60" aria-describedby="pe-city" /></div>
+                <p class="field__error" id="pe-city" data-error-for="addressCity"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-postal">Postal code</label>
+                <div class="field__control"><input class="input" id="p-postal" name="addressPostal" type="text" autocomplete="postal-code" maxlength="12" aria-describedby="pe-postal" /></div>
+                <p class="field__error" id="pe-postal" data-error-for="addressPostal"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-residency">Country of residence</label>
+              <div class="field__control"><input class="input" id="p-residency" name="residency" type="text" autocomplete="country-name" maxlength="60" aria-describedby="pe-residency" /></div>
+              <p class="field__error" id="pe-residency" data-error-for="residency"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-dob">Date of birth</label>
+              <div class="field__control"><input class="input" id="p-dob" name="dateOfBirth" type="date" autocomplete="bday" aria-describedby="pe-dob" /></div>
+              <p class="field__error" id="pe-dob" data-error-for="dateOfBirth"></p>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn--primary btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Save changes</span></button>
+              <button class="btn btn--secondary" type="button" data-cancel>Cancel</button>
+            </div>
+          </form>
+
+          <div class="form-actions">
+            <button class="btn btn--primary" type="button" data-edit-profile>Edit profile</button>
+            <button class="btn btn--secondary" type="button" data-logout>Sign out</button>
+          </div>
         </section>
         <section class="account__card" aria-label="Your lists">
           <a class="account__link" href="cart.html"><span><strong>Cart</strong><span class="small-meta" data-field="cart-count"></span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
           <a class="account__link" href="wishlist.html"><span><strong>Wishlist</strong><span class="small-meta" data-field="wishlist-count"></span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
           <a class="account__link" href="shop.html"><span><strong>Keep browsing</strong><span class="small-meta">Explore the full collection</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          <form class="form profile-form profile-form--password" novalidate data-password-form aria-labelledby="password-title">
+            <h2 class="block-title" id="password-title">Change password</h2>
+            <div class="form-alert" role="alert" data-form-alert hidden></div>
+            <div class="field">
+              <label class="field__label" for="pw-current">Current password</label>
+              <div class="field__control">
+                <input class="input" id="pw-current" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128" data-password-input aria-describedby="pwe-current" />
+                <button class="field__toggle" type="button" aria-label="Show passwords" aria-pressed="false" data-toggle-password><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg></button>
+              </div>
+              <p class="field__error" id="pwe-current" data-error-for="currentPassword"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="pw-new">New password</label>
+              <div class="field__control">
+                <input class="input" id="pw-new" name="newPassword" type="password" autocomplete="new-password" required maxlength="128" data-password-input aria-describedby="pwe-new pw-hint" />
+              </div>
+              <p class="field__error" id="pwe-new" data-error-for="newPassword"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="pw-confirm">Confirm new password</label>
+              <div class="field__control">
+                <input class="input" id="pw-confirm" name="confirmPassword" type="password" autocomplete="new-password" required maxlength="128" data-password-input aria-describedby="pwe-confirm" />
+              </div>
+              <p class="field__error" id="pwe-confirm" data-error-for="confirmPassword"></p>
+            </div>
+            <p class="caption-text" id="pw-hint">At least 8 characters, with a letter and a number. Other devices will be signed out.</p>
+            <button class="btn btn--primary btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Update password</span></button>
+          </form>
         </section>
       </div>
     </main>

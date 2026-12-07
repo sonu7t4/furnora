@@ -2,7 +2,8 @@ const { Router } = require("express");
 const db = require("../db");
 const config = require("../config");
 const { hashPassword, verifyPassword, newToken, hashToken } = require("../security");
-const { ApiError, validateCredentials, parseCookies, setSessionCookie, clearSessionCookie, rateLimit } = require("../http");
+const { USER_COLUMNS, publicUser } = require("../users");
+const { ApiError, validateCredentials, validateProfile, parseCookies, setSessionCookie, clearSessionCookie, rateLimit } = require("../http");
 
 const router = Router();
 const SESSION_SECONDS = config.sessionDays * 86400;
@@ -12,7 +13,6 @@ const DUMMY_HASH_PROMISE = hashPassword("lumina-dummy-password-1");
 
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, key: (req) => req.ip });
 
-const publicUser = (row) => ({ id: row.id, name: row.name, email: row.email, role: row.role || "customer", createdAt: row.created_at });
 
 async function startSession(res, userId) {
   const token = newToken();
@@ -32,16 +32,20 @@ router.get("/me", (req, res) => {
 
 router.post("/register", limiter, async (req, res) => {
   const { values, fields } = validateCredentials(req.body || {}, { requireName: true });
+  // Optional profile details can be given at sign-up or added later from the account page.
+  const extra = validateProfile(req.body || {});
+  Object.assign(fields, extra.fields);
   if (Object.keys(fields).length) throw new ApiError(400, "VALIDATION", "Please check the highlighted fields.", fields);
 
   const hash = await hashPassword(values.password);
+  const p = extra.values;
   let user;
   try {
-    const { rows } = await db.query("INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email, role, created_at", [
-      values.name,
-      values.email,
-      hash,
-    ]);
+    const { rows } = await db.query(
+      `INSERT INTO users (name, email, password_hash, phone, address_street, address_city, address_postal, date_of_birth, residency)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ${USER_COLUMNS}`,
+      [values.name, values.email, hash, p.phone ?? null, p.addressStreet ?? null, p.addressCity ?? null, p.addressPostal ?? null, p.dateOfBirth ?? null, p.residency ?? null]
+    );
     user = rows[0];
   } catch (error) {
     if (error.code === "23505") throw new ApiError(409, "EMAIL_TAKEN", "An account with this email already exists.", { email: "This email is already registered. Try signing in." });
@@ -55,7 +59,7 @@ router.post("/login", limiter, async (req, res) => {
   const { values, fields } = validateCredentials(req.body || {}, { requireName: false });
   if (Object.keys(fields).length) throw new ApiError(400, "VALIDATION", "Please check the highlighted fields.", fields);
 
-  const { rows } = await db.query("SELECT id, name, email, role, created_at, password_hash FROM users WHERE lower(email) = $1", [values.email]);
+  const { rows } = await db.query(`SELECT ${USER_COLUMNS}, password_hash FROM users WHERE lower(email) = $1`, [values.email]);
   const user = rows[0];
   const ok = await verifyPassword(values.password, user ? user.password_hash : await DUMMY_HASH_PROMISE);
   if (!user || !ok) throw new ApiError(401, "BAD_CREDENTIALS", "Incorrect email or password.");

@@ -23,6 +23,18 @@ On macOS/Linux install the matching embedded binary for dev, e.g. `npm i -D @emb
 * Cart (`/api/cart`) and wishlist (`/api/wishlist`) require a session and are scoped to the user in SQL. Guests who try to add items are sent to sign in, and the action is replayed afterwards.
 * Input is validated in the browser and again on the server. Cross-origin writes are rejected; login/register are rate-limited.
 
+## User profile
+
+Signed-in users manage their own details on `account.html`: name, email, and optional phone, address (street / city / postal code), date of birth and country of residence. Optional fields can be given at sign-up (under "Add delivery details") or added later; empty ones show "Not added yet". There is also a separate "Change password" form.
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /api/profile` | The signed-in user's profile (never the password hash). |
+| `PATCH /api/profile` | Partial update of `name`, `email`, `phone`, `addressStreet`, `addressCity`, `addressPostal`, `dateOfBirth` (`YYYY-MM-DD`, age 13–120), `residency`. Empty text clears an optional field. Duplicate email → `409` with `fields.email`. |
+| `POST /api/profile/password` | Body `{ currentPassword, newPassword }`. Wrong current password → `401`; weak new password → `400` with field errors; rate-limited. On success every *other* session of the user is deleted and the current one stays signed in. |
+
+All three return `401` when signed out and only ever act on the session's own user. Errors use the usual `{ error: { code, message, fields } }` shape. `/api/auth/me`, login and register return the same profile fields. Columns are added idempotently in `server/schema.sql`, so existing accounts and the seeded owner keep working with empty values.
+
 ## Layout
 
 ```

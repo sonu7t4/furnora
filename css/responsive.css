@@ -647,6 +647,14 @@
     padding: var(--space-6);
   }
 
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions .btn {
+    flex: 1 1 140px;
+  }
+
   .auth {
     padding-block: var(--space-8) var(--space-14);
   }

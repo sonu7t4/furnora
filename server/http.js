@@ -36,6 +36,86 @@ function validateCredentials({ name, email, password }, { requireName }) {
   return { values, fields };
 }
 
+const TEXT_LIMITS = { phone: 20, addressStreet: 120, addressCity: 60, addressPostal: 12, residency: 60 };
+
+/** Today as YYYY-MM-DD in local time. */
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/**
+ * Validate the optional profile fields. Only keys present in `body` are checked, so the same function serves
+ * registration (a few optional extras) and PATCH /api/profile (partial updates). Empty text clears a field (null).
+ * Name and email are checked too when present, because a profile can never be left without them.
+ */
+function validateProfile(body, { allowAccount = false } = {}) {
+  const fields = {};
+  const values = {};
+  const has = (key) => Object.prototype.hasOwnProperty.call(body, key) && body[key] !== undefined;
+  const text = (key, label, max) => {
+    if (!has(key)) return;
+    if (body[key] !== null && typeof body[key] !== "string") {
+      fields[key] = `${label} must be text.`;
+      return;
+    }
+    const v = String(body[key] ?? "").trim().replace(/\s+/g, " ");
+    if (v.length > max) fields[key] = `${label} is too long (${max} characters at most).`;
+    else values[key] = v || null;
+  };
+
+  if (allowAccount && has("name")) {
+    const v = String(body.name ?? "").trim().replace(/\s+/g, " ");
+    if (v.length < 2 || v.length > 60) fields.name = "Enter your name (2–60 characters).";
+    else values.name = v;
+  }
+  if (allowAccount && has("email")) {
+    const v = String(body.email ?? "").trim().toLowerCase();
+    if (!EMAIL_RE.test(v) || v.length > 254) fields.email = "Enter a valid email address.";
+    else values.email = v;
+  }
+
+  text("phone", "Phone number", TEXT_LIMITS.phone);
+  if (values.phone && !(/^\+?[\d\s().-]+$/.test(values.phone) && values.phone.replace(/\D/g, "").length >= 7 && values.phone.replace(/\D/g, "").length <= 15)) {
+    fields.phone = "Enter a valid phone number (7–15 digits).";
+  }
+  text("addressStreet", "Street address", TEXT_LIMITS.addressStreet);
+  text("addressCity", "City", TEXT_LIMITS.addressCity);
+  text("addressPostal", "Postal code", TEXT_LIMITS.addressPostal);
+  if (values.addressPostal && !/^[A-Za-z0-9][A-Za-z0-9 -]*$/.test(values.addressPostal)) fields.addressPostal = "Use letters, numbers, spaces or dashes only.";
+  text("residency", "Country of residence", TEXT_LIMITS.residency);
+
+  if (has("dateOfBirth")) {
+    const raw = body.dateOfBirth === null ? "" : body.dateOfBirth;
+    if (typeof raw !== "string") fields.dateOfBirth = "Use a date like 1990-04-23.";
+    else if (!raw.trim()) values.dateOfBirth = null;
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) fields.dateOfBirth = "Use a date like 1990-04-23.";
+    else {
+      const v = raw.trim();
+      const [y, m, d] = v.split("-").map(Number);
+      const real = new Date(Date.UTC(y, m - 1, d));
+      if (real.getUTCFullYear() !== y || real.getUTCMonth() !== m - 1 || real.getUTCDate() !== d) fields.dateOfBirth = "That date doesn't exist.";
+      else {
+        const now = today().split("-").map(Number);
+        let age = now[0] - y;
+        if (now[1] < m || (now[1] === m && now[2] < d)) age -= 1;
+        if (v > today()) fields.dateOfBirth = "Date of birth can't be in the future.";
+        else if (age < 13) fields.dateOfBirth = "You must be at least 13 years old.";
+        else if (age > 120) fields.dateOfBirth = "Enter a realistic date of birth.";
+        else values.dateOfBirth = v;
+      }
+    }
+  }
+  return { values, fields };
+}
+
+/** New-password rule shared by register and change-password (same 8–128 chars, letter + number). */
+function passwordRuleError(password) {
+  if (typeof password !== "string" || password.length < 8 || password.length > 128) return "Use 8–128 characters.";
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return "Include at least one letter and one number.";
+  return "";
+}
+
 function parseCookies(header = "") {
   const out = {};
   for (const part of header.split(";")) {
@@ -77,4 +157,4 @@ function rateLimit({ windowMs, max, key }) {
   };
 }
 
-module.exports = { ApiError, validateCredentials, parseCookies, setSessionCookie, clearSessionCookie, rateLimit };
+module.exports = { ApiError, validateCredentials, validateProfile, passwordRuleError, parseCookies, setSessionCookie, clearSessionCookie, rateLimit };

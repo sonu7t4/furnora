@@ -213,7 +213,7 @@ const Chatbot = (() => {
       actions: [{ type: "info", label: "Care guide", key: "care" }],
     }),
     privacy: () => ({
-      text: "We only keep what your account needs: your name, email, cart, wishlist and any notify-me requests. This chat's history stays in your browser tab and is cleared when you close it.",
+      text: "We only keep what your account needs: your name, email, cart, wishlist and any notify-me requests, plus the optional profile details you choose to add (phone, address, date of birth, country). You can edit or clear them any time on your account page. This chat's history stays in your browser tab and is cleared when you close it.",
       actions: [{ type: "info", label: "Privacy", key: "privacy" }],
     }),
     contact: () => ({

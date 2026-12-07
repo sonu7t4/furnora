@@ -53,6 +53,37 @@
             <p class="field__error" id="e-password" data-error-for="password"></p>
           </div>
           <p class="caption-text">At least 8 characters, with a letter and a number.</p>
+          <details class="form-more">
+            <summary>Add delivery details (optional)</summary>
+            <p class="caption-text">You can also add these later from your account page.</p>
+            <div class="field">
+              <label class="field__label" for="f-street">Street address</label>
+              <div class="field__control"><input class="input" id="f-street" name="addressStreet" type="text" autocomplete="street-address" aria-describedby="e-street" maxlength="120" /></div>
+              <p class="field__error" id="e-street" data-error-for="addressStreet"></p>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field__label" for="f-city">City</label>
+                <div class="field__control"><input class="input" id="f-city" name="addressCity" type="text" autocomplete="address-level2" aria-describedby="e-city" maxlength="60" /></div>
+                <p class="field__error" id="e-city" data-error-for="addressCity"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="f-postal">Postal code</label>
+                <div class="field__control"><input class="input" id="f-postal" name="addressPostal" type="text" autocomplete="postal-code" aria-describedby="e-postal" maxlength="12" /></div>
+                <p class="field__error" id="e-postal" data-error-for="addressPostal"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-residency">Country of residence</label>
+              <div class="field__control"><input class="input" id="f-residency" name="residency" type="text" autocomplete="country-name" aria-describedby="e-residency" maxlength="60" /></div>
+              <p class="field__error" id="e-residency" data-error-for="residency"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-dob">Date of birth</label>
+              <div class="field__control"><input class="input" id="f-dob" name="dateOfBirth" type="date" autocomplete="bday" aria-describedby="e-dob" /></div>
+              <p class="field__error" id="e-dob" data-error-for="dateOfBirth"></p>
+            </div>
+          </details>
           <button class="btn btn--primary btn--block btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Create account</span></button>
         </form>
         <p class="auth__switch">Already have an account? <a class="text-link" href="login.html" data-auth-switch>Sign in</a></p>
