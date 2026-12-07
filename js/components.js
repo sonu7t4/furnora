@@ -19,7 +19,7 @@ const UI = (() => {
     },
     delivery: {
       title: "Delivery & returns",
-      body: "<p>Available delivery services, charges, and timing are shown when you enter your address at checkout.</p><p>Changed your mind? Unused pieces can be returned within 30 days in their original packaging.</p>",
+      body: "<p>Most LUMINA orders arrive within 3 days. Available delivery services, charges, and exact timing are shown when you enter your address at checkout.</p><p>Changed your mind? Unused pieces can be returned within 30 days in their original packaging.</p>",
     },
     care: {
       title: "Care guide",

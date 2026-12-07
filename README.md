@@ -26,7 +26,7 @@ On macOS/Linux install the matching embedded binary for dev, e.g. `npm i -D @emb
 ## Layout
 
 ```
-server/  app.js · routes/ (auth, catalog, shop) · products.js · schema.sql · seed.js · dev.js · data/catalog.js
+server/  app.js · routes/ (auth, catalog, shop, notify) · products.js · schema.sql · seed.js · dev.js · data/catalog.js
 css/     variables · base · components · pages · responsive
 js/      api · config (Catalog cache) · auth · store · components · navigation · model-viewer · products · cart · wishlist · auth-pages · reveal · main
 assets/  images · models (GLB)
@@ -39,3 +39,10 @@ assets/  images · models (GLB)
 * Products with `model: null` show their photograph and hide the AR button. `ar: false` (ceiling lights) offers 3D only; `placement: "wall"` is used for mirrors.
 * The 40 new pieces use CC0 models from [Poly Haven](https://polyhaven.com/models) (artist credited on each product page), packed to single-file GLB with 1024px WebP textures. Their studio images are renders of the same models.
 * Sora Lounge Chair keeps its original model. **Aalto Sideboard** uses a representative CC0 model (proportions differ). **Forma, Pebble, Noma, Miro, Etta and Linea have no 3D model yet** — drop a GLB into `assets/models/`, set `model: { src: "assets/models/<id>.glb" }` in the catalogue and run `npm run seed`.
+
+## Stock, notify-me & the Concierge
+
+* **Stock** is a real column (`products.stock_qty`, seeded from `stock` in `server/data/catalog.js`). The API exposes `stockQty` plus a derived `stock`: `out_of_stock` (0), `low_stock` (1–5), `in_stock`. The dev server only seeds an empty database, so on an existing `.pgdata` run `npm run seed` once to apply stock values (the migration adds the column on start).
+* **Notify me** is offered only on out-of-stock pieces. `POST /api/notify { productId }` requires a session, takes the email from the account (never from the body), is rate-limited, returns 409 for pieces that are in stock, and ignores duplicates. Requests are stored in `notify_requests`; sending the email is not implemented.
+* **LUMINA Concierge** (`js/chatbot.js`, `css/chatbot.css`) is a rule-based help widget: keyword intents, quick replies and real links, no AI or external service. Stock answers and the notify action use the same data and `Notify` helper (`js/notify.js`) as the product page. Its transcript lives in `sessionStorage` only.
+* Delivery copy says most orders arrive within 3 days; checkout itself is still not connected.

@@ -49,6 +49,7 @@
 
     await Store.init();
     UI.updateCounts();
+    Chatbot.init();
     document.addEventListener("store:change", () => {
       UI.updateCounts();
       syncSaveButtons();

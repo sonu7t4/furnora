@@ -111,6 +111,7 @@
   /* ---- Layers ---- */
   --z-header: 50;
   --z-drawer: 80;
+  --z-chat: 85;
   --z-modal: 90;
   --z-toast: 100;
 }

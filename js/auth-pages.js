@@ -11,6 +11,7 @@ const AuthPages = (() => {
     cart: "Sign in or create an account to add pieces to your cart.",
     wishlist: "Sign in or create an account to save pieces to your wishlist.",
     expired: "Your session has ended. Please sign in again.",
+    notify: "Sign in or create an account so we know where to email you when a piece is back.",
     page: "Sign in to see your saved pieces and cart.",
   };
 

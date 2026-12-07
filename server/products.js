@@ -2,7 +2,12 @@
 const db = require("./db");
 
 const COLUMNS = `p.id, p.name, p.short_name, p.room_id, p.category_id, p.type, p.finish, p.price, p.rating::float AS rating,
-  p.reviews, p.added, p.image, p.room_image, p.description, p.dimensions, p.materials, p.finishes, p.specs, p.keywords, p.model`;
+  p.reviews, p.added, p.image, p.room_image, p.description, p.dimensions, p.materials, p.finishes, p.specs, p.keywords, p.model, p.stock_qty`;
+
+/** Derived availability: 0 = out_of_stock, 1-5 = low_stock, otherwise in_stock. */
+function stockStatus(qty) {
+  return qty <= 0 ? "out_of_stock" : qty <= 5 ? "low_stock" : "in_stock";
+}
 
 function toProduct(row) {
   return {
@@ -26,6 +31,8 @@ function toProduct(row) {
     specs: row.specs,
     keywords: row.keywords,
     model: row.model,
+    stockQty: row.stock_qty,
+    stock: stockStatus(row.stock_qty),
   };
 }
 

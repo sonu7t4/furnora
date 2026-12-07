@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/pages.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
   </head>
   <body data-page="product">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -58,6 +59,7 @@
               <span class="rating__text" data-field="rating"></span>
             </div>
             <p class="buy-box__price" data-field="price"></p>
+            <p class="stock-badge" data-stock hidden></p>
             <p class="section-text" data-field="description"></p>
             <hr class="divider" />
 
@@ -80,12 +82,16 @@
               </div>
               <button class="btn btn--primary buy-box__add" type="button" data-add-product>Add to Cart</button>
             </div>
+            <div class="notify" data-notify-wrap hidden>
+              <button class="btn btn--secondary btn--block notify-btn" type="button" data-notify aria-disabled="true"><svg class="icon notify-btn__bell" aria-hidden="true"><use href="#i-bell"></use></svg><svg class="icon notify-btn__cross" aria-hidden="true"><use href="#i-cross"></use></svg><span>Notify me when it's back</span></button>
+              <p class="caption-text" data-notify-hint></p>
+            </div>
             <button class="btn btn--secondary btn--block" type="button" data-view-room><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>View in Your Room</button>
 
             <button class="wish-toggle" type="button" aria-pressed="false" data-product-save>
               <svg class="icon icon--sm" aria-hidden="true"><use href="#i-heart"></use></svg><span>Add to Wishlist</span>
             </button>
-            <p class="delivery-note"><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg>Delivery options and estimated dates are confirmed at checkout.</p>
+            <p class="delivery-note"><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg>Most orders arrive within 3 days. Delivery options and final dates are confirmed at checkout.</p>
           </div>
         </div>
       </section>
@@ -98,12 +104,12 @@
           </div>
           <div class="delivery">
             <h2 class="block-title">A considered arrival.</h2>
-            <p class="section-text">Your space, your schedule. Available delivery services, charges, and timing will be shown when you enter your address at checkout.</p>
+            <p class="section-text">Your space, your schedule. Most LUMINA orders arrive within 3 days, and available delivery services, charges, and timing are shown when you enter your address at checkout.</p>
             <div class="delivery__estimate">
               <svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg>
               <div>
                 <p class="delivery__label">Delivery estimate</p>
-                <p class="small-meta">Add your location at checkout to see an estimated arrival date.</p>
+                <p class="small-meta">Most orders arrive within 3 days. Add your location at checkout to see your arrival date.</p>
               </div>
             </div>
             <p class="section-text">Natural materials have their own grain and tone. Small variations are part of the character of every <span data-field="short-name"></span>.</p>
@@ -126,6 +132,7 @@
     <script src="js/icons.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
     <script src="js/components.js" defer></script>
     <script src="js/navigation.js" defer></script>
     <script src="js/model-viewer.js" defer></script>
@@ -134,6 +141,7 @@
     <script src="js/wishlist.js" defer></script>
     <script src="js/auth-pages.js" defer></script>
     <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
     <script src="js/main.js" defer></script>
   </body>
 </html>

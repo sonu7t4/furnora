@@ -54,8 +54,11 @@ CREATE TABLE IF NOT EXISTS products (
   specs       JSONB NOT NULL DEFAULT '[]',
   keywords    TEXT[] NOT NULL DEFAULT '{}',
   model       JSONB,                      -- null = no 3D model; the UI falls back to the photograph
-  search_text TEXT NOT NULL DEFAULT ''
+  search_text TEXT NOT NULL DEFAULT '',
+  stock_qty   INTEGER NOT NULL DEFAULT 12 CHECK (stock_qty >= 0)
 );
+-- Existing databases created before stock tracking:
+ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_qty INTEGER NOT NULL DEFAULT 12;
 CREATE INDEX IF NOT EXISTS products_room_idx ON products (room_id);
 CREATE INDEX IF NOT EXISTS products_category_idx ON products (category_id);
 CREATE INDEX IF NOT EXISTS products_price_idx ON products (price);
@@ -75,3 +78,14 @@ CREATE TABLE IF NOT EXISTS wishlist_items (
   added_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, product_id)
 );
+
+-- "Notify me" requests for out-of-stock pieces. Emails are collected here; sending is out of scope.
+CREATE TABLE IF NOT EXISTS notify_requests (
+  id         BIGSERIAL PRIMARY KEY,
+  product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  user_id    BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  email      TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (product_id, email)
+);
+CREATE INDEX IF NOT EXISTS notify_requests_product_idx ON notify_requests (product_id);

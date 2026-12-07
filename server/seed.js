@@ -37,12 +37,12 @@ async function seed({ onlyIfEmpty = false } = {}) {
       const category = categories.get(p.category);
       if (!room || !category) throw new Error(`Product ${p.id} references an unknown room/category`);
       await client.query(
-        `INSERT INTO products (id,name,short_name,room_id,category_id,type,finish,price,rating,reviews,added,image,room_image,description,dimensions,materials,finishes,specs,keywords,model,search_text)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+        `INSERT INTO products (id,name,short_name,room_id,category_id,type,finish,price,rating,reviews,added,image,room_image,description,dimensions,materials,finishes,specs,keywords,model,search_text,stock_qty)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
          ON CONFLICT (id) DO UPDATE SET name=$2,short_name=$3,room_id=$4,category_id=$5,type=$6,finish=$7,price=$8,rating=$9,reviews=$10,added=$11,image=$12,
-           room_image=$13,description=$14,dimensions=$15,materials=$16,finishes=$17,specs=$18,keywords=$19,model=$20,search_text=$21`,
+           room_image=$13,description=$14,dimensions=$15,materials=$16,finishes=$17,specs=$18,keywords=$19,model=$20,search_text=$21,stock_qty=$22`,
         [p.id, p.name, p.shortName, p.room, p.category, p.type, p.finish, p.price, p.rating, p.reviews, p.added, p.image, p.roomImage, p.description, p.dimensions, p.materials,
-         p.finishes, JSON.stringify(p.specs), p.keywords, p.model ? JSON.stringify(p.model) : null, searchText(p, room, category)]
+         p.finishes, JSON.stringify(p.specs), p.keywords, p.model ? JSON.stringify(p.model) : null, searchText(p, room, category), p.stock]
       );
     }
     // Remove products that were dropped from the catalogue (cart/wishlist rows cascade).

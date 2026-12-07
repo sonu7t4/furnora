@@ -282,6 +282,40 @@ const Products = (() => {
     }
   }
 
+  /** Availability pill text. Only real data: the quantity comes from the database. */
+  function stockLabel(product) {
+    if (product.stock === "out_of_stock") return "Out of stock · notify me";
+    if (product.stock === "low_stock") return `Only ${product.stockQty} left · arrives in 3 days`;
+    return "In stock · arrives in 3 days";
+  }
+
+  /** "Notify me" exists only for out-of-stock pieces. Guests see it greyed out and are sent to sign in on click. */
+  function initNotify(page, product) {
+    const wrap = page.querySelector("[data-notify-wrap]");
+    const button = wrap.querySelector("[data-notify]");
+    const hint = wrap.querySelector("[data-notify-hint]");
+    let pending = false;
+
+    const sync = () => {
+      const guest = !Notify.isAvailable();
+      button.setAttribute("aria-disabled", String(guest || pending));
+      button.classList.toggle("is-guest", guest);
+      hint.textContent = guest ? "Sign in to get notified" : `We'll email ${Auth.user.email} when it's back.`;
+    };
+    wrap.hidden = false;
+    sync();
+
+    button.addEventListener("click", async () => {
+      if (pending) return;
+      if (!Notify.isAvailable()) return Notify.request(product.id); // redirects to sign-in, then back here
+      pending = true;
+      sync();
+      await Notify.request(product.id);
+      pending = false;
+      sync();
+    });
+  }
+
   async function initProduct() {
     const page = document.querySelector("[data-product-page]");
     const data = await loadProductOrNotFound(page);
@@ -352,24 +386,40 @@ const Products = (() => {
       fill("finish", finishLabel(product, state.finish));
     });
 
+    // Availability: badge, quantity cap and (out of stock only) the notify button
+    const outOfStock = product.stock === "out_of_stock";
+    const maxQty = outOfStock ? 1 : Math.min(10, product.stockQty);
+    const stockBadge = page.querySelector("[data-stock]");
+    stockBadge.textContent = stockLabel(product);
+    stockBadge.classList.add(`stock-badge--${product.stock}`);
+    stockBadge.hidden = false;
+
     // Quantity + add to cart
     const qtyControl = page.querySelector("[data-qty]");
     const addButton = page.querySelector("[data-add-product]");
     const syncQty = () => {
       qtyControl.querySelector("[data-qty-value]").textContent = state.qty;
-      qtyControl.querySelector('[data-qty-step="-1"]').disabled = state.qty <= 1;
-      qtyControl.querySelector('[data-qty-step="1"]').disabled = state.qty >= 10;
-      addButton.textContent = `Add to Cart — ${formatPrice(product.price * state.qty)}`;
+      qtyControl.querySelector('[data-qty-step="-1"]').disabled = outOfStock || state.qty <= 1;
+      qtyControl.querySelector('[data-qty-step="1"]').disabled = outOfStock || state.qty >= maxQty;
+      addButton.textContent = outOfStock ? "Out of stock" : `Add to Cart — ${formatPrice(product.price * state.qty)}`;
     };
     qtyControl.addEventListener("click", (event) => {
       const step = event.target.closest("[data-qty-step]");
       if (!step) return;
-      state.qty = Math.max(1, Math.min(10, state.qty + Number(step.dataset.qtyStep)));
+      state.qty = Math.max(1, Math.min(maxQty, state.qty + Number(step.dataset.qtyStep)));
       syncQty();
     });
     syncQty();
 
+    if (outOfStock) {
+      qtyControl.setAttribute("aria-disabled", "true");
+      addButton.setAttribute("aria-disabled", "true");
+      addButton.classList.add("is-unavailable");
+      initNotify(page, product);
+    }
+
     addButton.addEventListener("click", async () => {
+      if (outOfStock) return;
       addButton.disabled = true;
       const ok = await Store.addToCart(product.id, state.qty, state.finish);
       addButton.disabled = false;

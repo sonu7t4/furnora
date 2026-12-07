@@ -407,7 +407,11 @@ const added = [
   }),
 ];
 
-const products = [...original, ...added].map(({ modelKey, ...p }) => p);
+// Real stock quantities: 12 unless listed here. 0 = out of stock; 1-5 shows "Only N left".
+const STOCK = { "castello-sofa": 0, "noma-bed": 0, "harbour-settee": 0, "sora-lounge-chair": 3, "tove-lounge-chair": 2, "lune-vase": 4 };
+const DEFAULT_STOCK = 12;
+
+const products = [...original, ...added].map(({ modelKey, ...p }) => ({ ...p, stock: STOCK[p.id] ?? DEFAULT_STOCK }));
 
 /** Used by the asset scripts: [{ id (product slug), key (Poly Haven model id) }]. */
 const modelKeys = added.map((p) => ({ id: p.id, key: p.modelKey }));
