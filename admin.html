@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin — LUMINA</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <style>
+      /* Marketplace admin only — same tokens as the rest of the panel. */
+      .mp-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+      .mp-stat { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); }
+      .mp-stat__value { font-family: var(--font-display); font-size: var(--fs-28); line-height: var(--lh-heading); }
+      .mp-stat__label { margin-top: 4px; font-size: var(--fs-12); color: var(--color-text-secondary); }
+      .mp-bars { display: flex; flex-direction: column; gap: var(--space-3); }
+      .mp-bar-row { display: grid; grid-template-columns: 160px 1fr 110px; gap: var(--space-3); align-items: center; font-size: var(--fs-13); }
+      .mp-bar { height: 10px; background: var(--color-surface-muted); }
+      .mp-bar > span { display: block; height: 100%; background: var(--color-secondary); }
+      .mp-bar-row__value { text-align: right; font-weight: var(--fw-medium); }
+      .mp-drawer-backdrop { position: fixed; inset: 0; background: var(--color-overlay); z-index: var(--z-drawer); }
+      .mp-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 92vw); padding: var(--space-6); background: var(--color-surface); border-left: 1px solid var(--color-border); box-shadow: var(--shadow-lg); z-index: var(--z-drawer); overflow-y: auto; }
+      .mp-drawer h2 { font-family: var(--font-display); font-size: var(--fs-24); margin-bottom: var(--space-4); }
+      @media (max-width: 767px) { .mp-bar-row { grid-template-columns: 110px 1fr 90px; } }
+    </style>
+  </head>
+  <body data-page="admin">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section admin" data-admin-page>
+      <header class="page-header">
+        <p class="eyebrow">Owner</p>
+        <h1 class="page-title page-title--md">Admin panel</h1>
+      </header>
+      <div class="admin__tabs" role="tablist" aria-label="Catalogue and marketplace sections">
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="products" aria-selected="true">Products</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="categories" aria-selected="false">Categories</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="rooms" aria-selected="false">Rooms</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="overview" aria-selected="false">Overview</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="users" aria-selected="false">Users</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="listings" aria-selected="false">Listings moderation</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="orders" aria-selected="false">Orders</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="commission" aria-selected="false">Commission &amp; plans</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="disputes" aria-selected="false">Disputes</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="delivery" aria-selected="false">Delivery partners</button>
+        <button class="admin__tab" role="tab" type="button" data-admin-tab="reports" aria-selected="false">Reports</button>
+      </div>
+      <div class="admin__view" data-admin-view aria-live="polite"></div>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/admin.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

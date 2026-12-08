@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My orders — LUMINA</title>
+    <meta name="description" content="Track your LUMINA marketplace orders." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <link rel="stylesheet" href="css/marketplace.css" />
+  </head>
+  <body data-page="orders">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section" data-orders-page>
+      <header class="page-header">
+        <p class="eyebrow">Your marketplace orders</p>
+        <h1 class="page-title">My orders.</h1>
+        <p class="section-text">Placed, confirmed, out for delivery — all in one place.</p>
+      </header>
+
+      <div data-orders-signin hidden>
+        <p class="section-text">Please sign in to see your orders.</p>
+        <a class="btn btn--primary" href="login.html?next=orders.html">Sign in</a>
+      </div>
+
+      <div data-orders-list></div>
+
+      <div class="empty-state" data-orders-empty hidden>
+        <svg class="icon icon--xl" aria-hidden="true"><use href="#i-package"></use></svg>
+        <h2 class="empty-state__title">No orders yet</h2>
+        <p class="section-text">Your orders will appear here once you place one.</p>
+        <a class="btn btn--primary" href="shop.html">Explore Collection</a>
+      </div>
+      <a class="back-link" href="shop.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Continue Shopping</a>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

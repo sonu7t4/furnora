@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in — LUMINA</title>
+    <meta name="description" content="Review the pieces in your LUMINA cart." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+  </head>
+  <body data-page="login">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="auth container">
+      <section class="auth__card" aria-labelledby="auth-title">
+        <p class="eyebrow">Welcome back</p>
+        <h1 class="page-title page-title--md" id="auth-title">Sign in.</h1>
+        <p class="section-text">Your cart and wishlist are waiting where you left them.</p>
+        <p class="form-note" data-auth-reason hidden></p>
+        <div class="form-alert" role="alert" data-form-alert hidden></div>
+        <form class="form" novalidate data-auth-form>
+          <div class="field">
+            <label class="field__label" for="f-email">Email</label>
+            <div class="field__control">
+              <input class="input" id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email" inputmode="email" maxlength="254" />
+              
+            </div>
+            <p class="field__error" id="e-email" data-error-for="email"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-password">Password</label>
+            <div class="field__control">
+              <input class="input" id="f-password" name="password" type="password" autocomplete="current-password" required aria-describedby="e-password" maxlength="128" />
+              <button class="field__toggle" type="button" aria-label="Show password" aria-pressed="false" data-toggle-password><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg></button>
+            </div>
+            <p class="field__error" id="e-password" data-error-for="password"></p>
+          </div>
+          <button class="btn btn--primary btn--block btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Sign in</span></button>
+        </form>
+        <p class="auth__switch">New to LUMINA? <a class="text-link" href="signup.html" data-auth-switch>Create an account</a></p>
+      </section>
+      <div class="auth__visual" aria-hidden="true"><img src="assets/images/rooms/living-room.webp" alt="" width="640" height="800" /></div>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

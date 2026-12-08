@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product — LUMINA</title>
+    <meta name="description" content="Product details, finishes, and an interactive 3D preview." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <link rel="stylesheet" href="css/marketplace.css" />
+  </head>
+  <body data-page="product">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" data-product-page>
+      <section class="product container" aria-labelledby="product-title">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li aria-current="page" data-field="name"></li>
+          </ol>
+        </nav>
+
+        <div class="product__layout">
+          <!-- Gallery: interactive 3D studio view + room photograph -->
+          <div class="gallery">
+            <div class="gallery__stage">
+              <div class="gallery__viewer" data-gallery-stage></div>
+              <img class="gallery__room" data-room-image src="" alt="The piece styled in a room" />
+              <a class="btn btn--light gallery__ar" href="ar-viewer.html" data-ar-link><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>AR Experience</a>
+            </div>
+            <div class="gallery__thumbs" role="group" aria-label="Gallery views">
+              <button class="thumb" type="button" aria-pressed="true" data-gallery-thumb="studio">
+                <span class="thumb__frame"><img src="" alt="" width="106" height="96" /></span>
+                <span class="thumb__label">Studio · 3D</span>
+              </button>
+              <button class="thumb" type="button" aria-pressed="false" data-gallery-thumb="room">
+                <span class="thumb__frame"><img src="" alt="" width="106" height="96" /></span>
+                <span class="thumb__label">In a room</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Buying information -->
+          <div class="buy-box">
+            <p class="eyebrow" data-field="eyebrow"></p>
+            <h1 class="product-title" id="product-title" data-field="name"></h1>
+            <div class="rating">
+              <span class="rating__stars" data-stars>★★★★★</span>
+              <span class="rating__text" data-field="rating"></span>
+            </div>
+            <p class="buy-box__price" data-field="price"></p>
+            <p class="stock-badge" data-stock hidden></p>
+            <p class="section-text" data-field="description"></p>
+            <hr class="divider" />
+
+            <div class="finish-picker">
+              <p class="finish-picker__label">Finish: <span data-field="finish"></span></p>
+              <div class="swatches" role="group" aria-label="Choose a finish" data-swatches></div>
+              <p class="caption-text" data-field="finish-names"></p>
+            </div>
+
+            <dl class="essentials">
+              <div><dt>Dimensions</dt><dd data-field="dimensions"></dd></div>
+              <div><dt>Materials</dt><dd data-field="materials"></dd></div>
+            </dl>
+
+            <div class="buy-box__actions">
+              <div class="qty" data-qty aria-label="Quantity">
+                <button class="qty__btn" type="button" data-qty-step="-1" aria-label="Decrease quantity"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+                <span class="qty__value" data-qty-value aria-live="polite">1</span>
+                <button class="qty__btn" type="button" data-qty-step="1" aria-label="Increase quantity"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+              </div>
+              <button class="btn btn--primary buy-box__add" type="button" data-add-product>Add to Cart</button>
+              <button class="btn btn--secondary buy-box__add" type="button" data-buy-now>Buy now</button>
+            </div>
+            <div class="notify" data-notify-wrap hidden>
+              <button class="btn btn--secondary btn--block notify-btn" type="button" data-notify aria-disabled="true"><svg class="icon notify-btn__bell" aria-hidden="true"><use href="#i-bell"></use></svg><svg class="icon notify-btn__cross" aria-hidden="true"><use href="#i-cross"></use></svg><span>Notify me when it's back</span></button>
+              <p class="caption-text" data-notify-hint></p>
+            </div>
+            <button class="btn btn--secondary btn--block" type="button" data-view-room><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>View in Your Room</button>
+
+            <button class="wish-toggle" type="button" aria-pressed="false" data-product-save>
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-heart"></use></svg><span>Add to Wishlist</span>
+            </button>
+            <p class="delivery-note"><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg>Most orders arrive within 3 days. Delivery options and final dates are confirmed at checkout.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="container" aria-label="Seller and delivery" data-mp-seller-section hidden>
+        <div class="details-band__inner" style="display:block">
+          <div data-mp-seller-card></div>
+          <p class="mp-delivery-note" data-mp-delivery></p>
+          <p class="mp-seller-line" data-mp-condition></p>
+        </div>
+      </section>
+
+      <section class="details-band" aria-label="Specifications and delivery">
+        <div class="container details-band__inner">
+          <div>
+            <h2 class="block-title">The details that matter.</h2>
+            <dl class="spec-list" data-specs></dl>
+          </div>
+          <div class="delivery">
+            <h2 class="block-title">A considered arrival.</h2>
+            <p class="section-text">Your space, your schedule. Most LUMINA orders arrive within 3 days, and available delivery services, charges, and timing are shown when you enter your address at checkout.</p>
+            <div class="delivery__estimate">
+              <svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg>
+              <div>
+                <p class="delivery__label">Delivery estimate</p>
+                <p class="small-meta">Most orders arrive within 3 days. Add your location at checkout to see your arrival date.</p>
+              </div>
+            </div>
+            <p class="section-text">Natural materials have their own grain and tone. Small variations are part of the character of every <span data-field="short-name"></span>.</p>
+            <button class="text-link" type="button" data-info="care">Read our care &amp; returns guide&nbsp;&nbsp;↗</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="container" id="reviews" aria-labelledby="reviews-title" data-reviews-section>
+        <h2 class="related__title" id="reviews-title">Reviews.</h2>
+        <p class="section-text">What buyers thought of this piece.</p>
+        <div data-reviews-summary><p class="section-text">Loading reviews…</p></div>
+        <form data-review-form>
+          <h3 class="block-title">Write a review</h3>
+          <div class="filter-block">
+            <label class="label-text" for="review-rating">Your rating</label>
+            <select class="select" id="review-rating" data-review-rating required>
+              <option value="5" selected>5 — Excellent</option>
+              <option value="4">4 — Very good</option>
+              <option value="3">3 — Good</option>
+              <option value="2">2 — Fair</option>
+              <option value="1">1 — Poor</option>
+            </select>
+          </div>
+          <div class="filter-block">
+            <label class="label-text" for="review-text">Your review</label>
+            <textarea class="input" id="review-text" rows="4" data-review-text required placeholder="How is the quality, comfort and finish?"></textarea>
+          </div>
+          <div class="filter-block">
+            <label class="label-text" for="review-photos">Photo links (optional, one URL per line)</label>
+            <input class="input" id="review-photos" type="text" data-review-photos placeholder="https://…" />
+          </div>
+          <p class="caption-text" data-review-message hidden></p>
+          <button class="btn btn--primary" type="submit">Submit review</button>
+        </form>
+      </section>
+
+      <section class="related container" aria-labelledby="related-title">
+        <h2 class="related__title" id="related-title">Better together.</h2>
+        <p class="section-text">Thoughtful companions for your <span data-field="short-name"></span>.</p>
+        <div class="product-grid" data-related-grid></div>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

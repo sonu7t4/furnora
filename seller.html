@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seller dashboard — LUMINA</title>
+    <meta name="description" content="Manage your LUMINA store: listings, orders, earnings and wallet." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <style>
+      /* Seller dashboard (Part D) — page-local, using the existing tokens. */
+      .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--grid-gap); margin-bottom: var(--space-10); }
+      .stat-card { background: var(--color-surface); border: 1px solid var(--color-border); padding: var(--space-6); }
+      .stat-card__value { font-family: var(--font-display); font-size: var(--fs-28); line-height: var(--lh-heading); margin: var(--space-2) 0; }
+      .dash-section { margin-bottom: var(--space-10); }
+      .dash-card { background: var(--color-surface); border: 1px solid var(--color-border); padding: var(--space-8); }
+      .chart { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding-top: var(--space-4); }
+      .chart__bar { flex: 1; min-width: 4px; background: var(--color-secondary); position: relative; }
+      .chart__label { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-size: 10px; color: var(--color-text-secondary); }
+      .meter { margin-bottom: var(--space-4); }
+      .meter__row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-14); margin-bottom: var(--space-2); }
+      .meter__track { height: 8px; background: var(--color-surface-muted); }
+      .meter__fill { display: block; height: 100%; background: var(--color-secondary); }
+      .upgrade-note { background: var(--color-surface-muted); padding: var(--space-4); margin-top: var(--space-4); }
+      .listing-row, .order-row { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--color-border); }
+      .listing-row:last-child, .order-row:last-child { border-bottom: 0; }
+      .listing-row__photo { width: 96px; height: 96px; object-fit: cover; flex-shrink: 0; }
+      .listing-row__main { flex: 1; min-width: 220px; }
+      .listing-row__title, .order-row__title { font-size: var(--fs-17); }
+      .empty-state { padding: var(--space-8); background: var(--color-surface-muted); text-align: center; }
+      .modal-overlay { position: fixed; inset: 0; background: var(--color-overlay); display: flex; align-items: center; justify-content: center; z-index: var(--z-modal); padding: var(--space-4); }
+      .modal-overlay[hidden] { display: none; }
+      .modal-card { background: var(--color-surface); padding: var(--space-8); max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; }
+      .promote-option { display: flex; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border); margin-bottom: var(--space-3); cursor: pointer; }
+      .promote-option:has(input:checked) { border-color: var(--color-primary); }
+      .promote-badge-box { background: var(--color-surface-muted); padding: var(--space-4); margin-bottom: var(--space-4); }
+      .listing-edit { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+    </style>
+  </head>
+  <body data-page="seller">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section">
+      <header class="page-header">
+        <p class="eyebrow">Seller dashboard</p>
+        <h1 class="page-title">Your store.</h1>
+        <p class="section-text">Sales, listings, orders and your wallet — all in one place.</p>
+      </header>
+
+      <div class="form-alert" role="alert" data-seller-notice hidden></div>
+
+      <div data-seller-dashboard>
+        <div class="form-actions" style="margin-bottom: var(--space-8);">
+          <a class="btn btn--primary" href="add-listing.html">Add a listing</a>
+          <a class="btn btn--secondary" href="pricing.html">View plans</a>
+          <a class="btn btn--secondary" href="account.html">Store settings</a>
+        </div>
+
+        <section class="dash-section" aria-label="Overview">
+          <div class="stat-grid" data-stats></div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="sales-title">
+          <h2 class="block-title" id="sales-title">Sales — last 30 days</h2>
+          <div class="dash-card" data-chart></div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="usage-title">
+          <h2 class="block-title" id="usage-title">Plan usage</h2>
+          <div class="dash-card" data-usage></div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="listings-title">
+          <h2 class="block-title" id="listings-title">Your listings</h2>
+          <div class="dash-card" data-listings></div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="orders-title">
+          <h2 class="block-title" id="orders-title">Orders</h2>
+          <p class="section-text">Order flow: Placed → Confirmed → Out for delivery → Delivered → Review requested. In Phase 1 you deliver the order yourself; partner delivery is coming soon.</p>
+          <div class="dash-card" data-orders></div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="wallet-title">
+          <h2 class="block-title" id="wallet-title">Earnings &amp; wallet</h2>
+          <div class="dash-card" data-wallet></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+    <script src="js/seller.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

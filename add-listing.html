@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add a listing — LUMINA</title>
+    <meta name="description" content="List a piece of furniture for sale on the LUMINA marketplace." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <style>
+      /* Add-listing wizard (Part D) — page-local, using the existing tokens. */
+      .wizard-steps { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+      .wizard-steps__step { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-13); color: var(--color-text-secondary); }
+      .wizard-steps__num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--fs-12); }
+      .wizard-steps__step.is-active { color: var(--color-text); font-weight: var(--fw-semibold); }
+      .wizard-steps__step.is-active .wizard-steps__num { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-dark); }
+      .wizard-steps__step.is-done .wizard-steps__num { background: var(--color-secondary); border-color: var(--color-secondary); color: var(--color-on-dark); }
+      .wizard-progress { height: 4px; background: var(--color-surface-muted); margin-bottom: var(--space-8); }
+      .wizard-progress__fill { display: block; height: 100%; background: var(--color-primary); transition: width var(--transition-base); }
+      .wizard-card { background: var(--color-surface); border: 1px solid var(--color-border); padding: var(--space-8); }
+      .photo-thumbs { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
+      .photo-thumb { margin: 0; }
+      .photo-thumb img { width: 120px; height: 120px; object-fit: cover; display: block; }
+      .photo-thumb figcaption { font-size: var(--fs-12); color: var(--color-text-secondary); margin: var(--space-2) 0; }
+      .guide-slots { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
+      .guide-slot { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--fs-12); color: var(--color-text-secondary); }
+      .guide-slot img { width: 96px; height: 96px; object-fit: cover; }
+      .guide-slot__empty { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; background: var(--color-surface-muted); font-size: var(--fs-12); }
+      .model-choice { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); }
+      .model-option { display: flex; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border); cursor: pointer; }
+      .model-option:has(input:checked) { border-color: var(--color-primary); }
+      .progress-track { height: 8px; background: var(--color-surface-muted); margin: var(--space-4) 0; }
+      .progress-fill { display: block; height: 100%; background: var(--color-secondary); transition: width var(--transition-base); }
+      .preview-photos { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+      .preview-photos img { width: 160px; height: 160px; object-fit: cover; }
+      .review-card { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--space-6); }
+      .review-card__photo { width: 100%; height: 240px; object-fit: cover; }
+      .review-card__photo--empty { display: flex; align-items: center; justify-content: center; background: var(--color-surface-muted); color: var(--color-text-secondary); }
+      @media (max-width: 720px) { .review-card { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+  </head>
+  <body data-page="add-listing">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section" data-wizard>
+      <header class="page-header">
+        <p class="eyebrow">Sell on LUMINA</p>
+        <h1 class="page-title">Add a listing.</h1>
+        <p class="section-text">Five quick steps — photos, details, price, an optional 3D model, then review and publish.</p>
+      </header>
+
+      <div class="form-alert" role="alert" data-seller-notice hidden></div>
+
+      <ol class="wizard-steps" aria-label="Listing progress">
+        <li class="wizard-steps__step is-active" data-wizard-indicator="1"><span class="wizard-steps__num">1</span> Photos</li>
+        <li class="wizard-steps__step" data-wizard-indicator="2"><span class="wizard-steps__num">2</span> Details</li>
+        <li class="wizard-steps__step" data-wizard-indicator="3"><span class="wizard-steps__num">3</span> Price &amp; delivery</li>
+        <li class="wizard-steps__step" data-wizard-indicator="4"><span class="wizard-steps__num">4</span> 3D model</li>
+        <li class="wizard-steps__step" data-wizard-indicator="5"><span class="wizard-steps__num">5</span> Review &amp; publish</li>
+      </ol>
+      <div class="wizard-progress"><span class="wizard-progress__fill" data-wizard-progress style="width:20%"></span></div>
+      <div class="form-alert" role="alert" data-wizard-alert hidden></div>
+
+      <form class="form wizard-card" novalidate data-listing-form>
+        <!-- Step 1: Photos -->
+        <div data-wizard-step="1">
+          <h2 class="block-title">Photos</h2>
+          <p class="section-text">Add up to 8 photos. The first photo is your cover photo — it is what buyers see first.</p>
+          <div class="field">
+            <label class="field__label" for="f-photos">Upload photos</label>
+            <div class="field__control"><input class="input" id="f-photos" type="file" accept="image/*" multiple data-photo-input /></div>
+            <p class="caption-text" data-photo-count>0 of 8 photos added</p>
+          </div>
+          <div class="photo-thumbs" data-photo-thumbs></div>
+          <hr class="divider" />
+          <h3 class="block-title">Photo tips</h3>
+          <ul class="section-text">
+            <li>Photograph the piece in good, natural light.</li>
+            <li>Use a plain background and keep people out of the frame.</li>
+            <li>Show the front, side and back — and one angled shot.</li>
+            <li>Include a close-up of any wear, so buyers know exactly what they are getting.</li>
+          </ul>
+          <div class="form-actions">
+            <button class="btn btn--primary" type="button" data-wizard-next="2">Continue to details</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Details -->
+        <div data-wizard-step="2" hidden>
+          <h2 class="block-title">Details</h2>
+          <div class="field">
+            <label class="field__label" for="f-title">Title</label>
+            <div class="field__control"><input class="input" id="f-title" name="title" type="text" required maxlength="120" placeholder="e.g. Solid Sheesham Dining Table" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="field__label" for="f-category">Category</label>
+              <div class="field__control"><select class="input" id="f-category" name="category" required data-category-select><option value="">Choose a category</option></select></div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-room">Room</label>
+              <div class="field__control"><select class="input" id="f-room" name="room" required data-room-select><option value="">Choose a room</option></select></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="field__label" for="f-material">Material</label>
+              <div class="field__control"><input class="input" id="f-material" name="material" type="text" maxlength="80" placeholder="e.g. Sheesham wood, fabric" /></div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-condition">Condition</label>
+              <div class="field__control"><select class="input" id="f-condition" name="condition"><option value="New">New</option><option value="Used">Used</option></select></div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field__label" id="dims-label">Dimensions (cm)</span>
+            <div class="form-row" role="group" aria-labelledby="dims-label">
+              <div class="field"><label class="field__label" for="f-dim-l">Length</label><div class="field__control"><input class="input" id="f-dim-l" name="dimL" type="number" min="0" step="1" /></div></div>
+              <div class="field"><label class="field__label" for="f-dim-w">Width</label><div class="field__control"><input class="input" id="f-dim-w" name="dimW" type="number" min="0" step="1" /></div></div>
+              <div class="field"><label class="field__label" for="f-dim-h">Height</label><div class="field__control"><input class="input" id="f-dim-h" name="dimH" type="number" min="0" step="1" /></div></div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-description">Description</label>
+            <div class="field__control"><textarea class="input" id="f-description" name="description" rows="4" required maxlength="2000" placeholder="What is it made of, how old is it, why are you selling it?"></textarea></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--secondary" type="button" data-wizard-back="1">Back</button>
+            <button class="btn btn--primary" type="button" data-wizard-next="3">Continue to price &amp; delivery</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Price & delivery -->
+        <div data-wizard-step="3" hidden>
+          <h2 class="block-title">Price &amp; delivery</h2>
+          <div class="form-row">
+            <div class="field">
+              <label class="field__label" for="f-price">Price (PKR)</label>
+              <div class="field__control"><input class="input" id="f-price" name="price" type="number" min="0" step="50" required /></div>
+              <p class="caption-text">All prices on LUMINA are in Pakistani Rupees.</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-stock">Stock quantity</label>
+              <div class="field__control"><input class="input" id="f-stock" name="stockQty" type="number" min="1" step="1" value="1" required /></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="field__label" for="f-delivery-charge">Delivery charge — flat (PKR)</label>
+              <div class="field__control"><input class="input" id="f-delivery-charge" name="deliveryCharge" type="number" min="0" step="50" value="1500" /></div>
+              <p class="caption-text">A flat charge, or set a different charge for other cities on the listing.</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-delivery-days">Delivery time</label>
+              <div class="field__control"><input class="input" id="f-delivery-days" name="deliveryDays" type="text" value="2-3 days" maxlength="30" /></div>
+              <p class="caption-text">You deliver the order yourself in Phase 1.</p>
+            </div>
+          </div>
+          <p class="section-text">Cash on delivery is available to buyers. LUMINA takes 7% commission — your first 3 sales are commission-free.</p>
+          <div class="form-actions">
+            <button class="btn btn--secondary" type="button" data-wizard-back="2">Back</button>
+            <button class="btn btn--primary" type="button" data-wizard-next="4">Continue to 3D model</button>
+          </div>
+        </div>
+
+        <!-- Step 4: 3D model -->
+        <div data-wizard-step="4" hidden>
+          <h2 class="block-title">3D model</h2>
+          <p class="section-text">Buyers can spin your piece around and view it in their room. Choose one option — or skip with photos only.</p>
+          <p class="caption-text" data-free-conversions></p>
+          <div class="model-choice" role="radiogroup" aria-label="3D model options">
+            <label class="model-option">
+              <input type="radio" name="model-choice" value="generate" checked />
+              <span><strong>Generate 3D from photos</strong><br /><span class="small-meta">First 3 free, then Rs. 1,000 per model. We build the model from your photos.</span></span>
+            </label>
+            <label class="model-option">
+              <input type="radio" name="model-choice" value="upload" />
+              <span><strong>Upload your own GLB — Free</strong><br /><span class="small-meta">Already have a 3D file? Upload it and it is stored with your listing.</span></span>
+            </label>
+            <label class="model-option">
+              <input type="radio" name="model-choice" value="photos" />
+              <span><strong>Use photos only</strong><br /><span class="small-meta">Skip the 3D model for now. You can add one later from your dashboard.</span></span>
+            </label>
+          </div>
+
+          <div data-model-upload hidden>
+            <div class="field">
+              <label class="field__label" for="f-glb">GLB file (max 40 MB)</label>
+              <div class="field__control"><input class="input" id="f-glb" type="file" accept=".glb" data-glb-input /></div>
+              <p class="caption-text" data-glb-note>Choose a .glb file, up to 40 MB. It will be stored with your listing.</p>
+            </div>
+          </div>
+
+          <div data-model-generate>
+            <h3 class="block-title">How to get a good 3D model</h3>
+            <p class="section-text">Upload 3–4 photos of the piece: Front, Side, Back and one Angled shot.</p>
+            <div class="guide-slots" data-guide-slots></div>
+            <p class="caption-text" data-guide-hint></p>
+            <ul class="section-text">
+              <li>Plain background, good light, no people in the frame.</li>
+              <li>Keep the whole piece in every photo — don't crop the edges.</li>
+              <li>One piece per set of photos.</li>
+            </ul>
+            <p class="caption-text" data-generate-note></p>
+            <div data-3d-upload>
+              <div class="form-actions">
+                <button class="btn btn--primary" type="button" data-generate-start>Generate 3D model</button>
+              </div>
+            </div>
+            <div data-3d-processing hidden>
+              <div class="progress-track"><span class="progress-fill" data-3d-progress style="width:5%"></span></div>
+              <p class="section-text" data-3d-progress-label>Processing… about 3–5 minutes. We'll notify you when it's ready.</p>
+              <div class="form-actions">
+                <button class="btn btn--secondary" type="button" data-3d-check>Check status</button>
+              </div>
+            </div>
+            <div data-3d-preview hidden>
+              <div data-3d-preview-box></div>
+              <div class="form-actions">
+                <button class="btn btn--primary" type="button" data-3d-approve>Approve model</button>
+                <button class="btn btn--secondary" type="button" data-3d-regenerate>Regenerate</button>
+                <button class="btn btn--secondary" type="button" data-3d-photos-only>Use photos only</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn--secondary" type="button" data-wizard-back="3">Back</button>
+            <button class="btn btn--primary" type="button" data-wizard-next="5">Continue to review</button>
+          </div>
+        </div>
+
+        <!-- Step 5: Review & publish -->
+        <div data-wizard-step="5" hidden>
+          <h2 class="block-title">Review &amp; publish</h2>
+          <p class="section-text">Check everything below — this is how buyers will see your listing.</p>
+          <div class="form-alert" role="alert" data-publish-alert hidden></div>
+          <div data-review-preview></div>
+          <div data-publish-done hidden></div>
+          <div class="form-actions">
+            <button class="btn btn--secondary" type="button" data-wizard-back="4">Back</button>
+            <button class="btn btn--primary btn--spinner" type="button" data-publish-submit><span class="btn__spinner" aria-hidden="true"></span><span data-label>Submit for review</span></button>
+          </div>
+          <p class="caption-text">Your listing goes live after a quick review by the LUMINA team.</p>
+        </div>
+      </form>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+    <script src="js/seller.js" defer></script>
+    <script src="js/add-listing.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>
