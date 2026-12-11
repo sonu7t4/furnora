@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Client state (cart & wishlist)
+   Furnora — Client state (cart & wishlist)
    Both lists belong to the signed-in account and are stored in PostgreSQL via
    the API. This module keeps a local mirror so the UI can read synchronously,
    and broadcasts a "store:change" event so any component can re-render.

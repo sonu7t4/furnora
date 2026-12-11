@@ -11,9 +11,11 @@ class ApiError extends Error {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CNIC_RE = /^\d{5}-?\d{7}-?\d$/;
+const PHONE_RE = /^\+?[\d\s().-]+$/;
 
 /** Validate auth input. Returns { values, fields } where fields holds per-field messages. */
-function validateCredentials({ name, email, password }, { requireName }) {
+function validateCredentials({ name, email, password, passwordConfirm }, { requireName }) {
   const fields = {};
   const values = {};
 
@@ -29,12 +31,22 @@ function validateCredentials({ name, email, password }, { requireName }) {
   if (requireName) {
     if (values.password.length < 8 || values.password.length > 128) fields.password = "Use 8–128 characters.";
     else if (!/[A-Za-z]/.test(values.password) || !/\d/.test(values.password)) fields.password = "Include at least one letter and one number.";
+    if (passwordConfirm !== undefined) {
+      const confirm = typeof passwordConfirm === "string" ? passwordConfirm : "";
+      if (!confirm) fields.passwordConfirm = "Confirm your password.";
+      else if (confirm !== values.password) fields.passwordConfirm = "Passwords do not match.";
+    }
   } else if (!values.password) {
     fields.password = "Enter your password.";
   }
 
   return { values, fields };
 }
+
+function normalizePhone(value) { return String(value ?? "").trim(); }
+function isValidPhone(value) { const v = normalizePhone(value); const digits = v.replace(/\D/g, ""); return PHONE_RE.test(v) && digits.length >= 7 && digits.length <= 15; }
+function normalizeCnic(value) { const digits = String(value ?? "").replace(/\D/g, ""); if (digits.length !== 13) return String(value ?? "").trim(); return digits.slice(0,5)+'-'+digits.slice(5,12)+'-'+digits.slice(12); }
+function isValidCnic(value) { return CNIC_RE.test(String(value ?? "").trim()); }
 
 const TEXT_LIMITS = { phone: 20, addressStreet: 120, addressCity: 60, addressPostal: 12, residency: 60 };
 
@@ -157,4 +169,4 @@ function rateLimit({ windowMs, max, key }) {
   };
 }
 
-module.exports = { ApiError, validateCredentials, validateProfile, passwordRuleError, parseCookies, setSessionCookie, clearSessionCookie, rateLimit };
+module.exports = { ApiError, validateCredentials, validateProfile, passwordRuleError, parseCookies, setSessionCookie, clearSessionCookie, rateLimit, normalizePhone, isValidPhone, normalizeCnic, isValidCnic };

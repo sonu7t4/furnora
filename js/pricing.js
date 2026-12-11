@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA Marketplace — Plans & pricing (pricing.html)
+   Furnora Marketplace — Plans & pricing (pricing.html)
    Basic Free / Pro / Premium comparison, current plan marking, upgrade flow.
    All money is PKR (fmtPrice from js/seller.js, with a local fallback).
    The marketplace backend is assumed; every call fails gracefully.
@@ -30,6 +30,7 @@ const PricingPage = (() => {
   }
 
   function planPriceText(plan) {
+    if (config && config.launchFree) return "Free during launch";
     if (!plan.price) return "Free";
     return fmtPrice(plan.price) + " / month";
   }
@@ -87,7 +88,9 @@ const PricingPage = (() => {
       "<h2 class=\"block-title\">Your current usage</h2>" +
       SellerShared.meterHTML("Listings used", usage.listingsUsed ?? 0, listingsLimit) +
       SellerShared.meterHTML("Free 3D conversions used", convUsed, cfg.freeConversions) +
-      SellerShared.meterHTML("Commission-free sales used", freeUsed, cfg.freeSales);
+      (cfg.launchFree
+        ? "<p class=\"caption-text\">Launch period active — no commission is charged on your sales.</p>"
+        : SellerShared.meterHTML("Commission-free sales used", freeUsed, cfg.freeSales));
   }
 
   function selectPlan(planId) {

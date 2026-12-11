@@ -112,7 +112,7 @@ async function run(jobId) {
   if (running.has(jobId)) return;
   running.add(jobId);
   try {
-    const { rows } = await db.query("SELECT j.*, p.image AS photo, p.id AS pid FROM model_jobs j JOIN products p ON p.id = j.product_id WHERE j.id = $1", [jobId]);
+    const { rows } = await db.query("SELECT j.*, p.image AS photo, p.id AS pid, p.seller_id AS seller_id FROM model_jobs j JOIN products p ON p.id = j.product_id WHERE j.id = $1", [jobId]);
     const job = rows[0];
     if (!job || !["queued", "running"].includes(job.status)) return;
 
@@ -136,10 +136,41 @@ async function run(jobId) {
         if (result.state === "succeeded") {
           if (!result.glbUrl) throw new Error("The provider finished but returned no GLB file.");
           const src = await downloadGlb(result.glbUrl, job.pid);
-          await db.query("UPDATE products SET model = $2, origin = 'admin' WHERE id = $1", [
+          await db.query("UPDATE products SET model = $2 WHERE id = $1", [
             job.pid,
             JSON.stringify({ src, ar: true, source: "generated", provider: job.provider, jobId: Number(jobId), approximate: true, credit: `Generated from the product photo with ${provider.label}`, generatedAt: new Date().toISOString() }),
           ]);
+          // Deduct credits/charges only on success.
+          if (job.seller_id && !job.credit_deducted) {
+            const client = await db.getPool().connect();
+            try {
+              await client.query('BEGIN');
+              const jr = await client.query('SELECT credit_deducted, credit_source, charged_pkr, product_id FROM model_jobs WHERE id=$1 FOR UPDATE', [jobId]);
+              const jrow = jr.rows[0];
+              if (jrow && !jrow.credit_deducted) {
+                if (jrow.credit_source === 'monthly') {
+                  await client.query("UPDATE users SET conversions_used_period = conversions_used_period + 1, conversions_used = conversions_used + 1, conversions_period_start = COALESCE(conversions_period_start, CURRENT_DATE) WHERE id=$1", [job.seller_id]);
+                } else if (jrow.credit_source === 'purchased') {
+                  await client.query("UPDATE users SET purchased_conversions = GREATEST(0, purchased_conversions - 1), conversions_used = conversions_used + 1 WHERE id=$1", [job.seller_id]);
+                } else if (jrow.credit_source === 'unlimited') {
+                  await client.query("UPDATE users SET conversions_used = conversions_used + 1 WHERE id=$1", [job.seller_id]);
+                } else if (jrow.credit_source === 'paid') {
+                  const charged = Number(jrow.charged_pkr || 0);
+                  if (charged > 0) {
+                    const bal = await client.query('SELECT wallet_balance FROM users WHERE id=$1 FOR UPDATE', [job.seller_id]);
+                    const wb = Number((bal.rows[0]||{}).wallet_balance || 0);
+                    if (wb < charged) throw new Error('Insufficient wallet balance at completion; conversion not charged.');
+                    await client.query('UPDATE users SET wallet_balance = wallet_balance - $2, conversions_used = conversions_used + 1 WHERE id=$1', [job.seller_id, charged]);
+                    await client.query("INSERT INTO wallet_transactions (user_id, kind, amount, description) VALUES ($1,'conversion',$2,$3)", [job.seller_id, -charged, `Photo-to-3D conversion (job #${jobId})`]);
+                  } else {
+                    await client.query("UPDATE users SET conversions_used = conversions_used + 1 WHERE id=$1", [job.seller_id]);
+                  }
+                }
+                await client.query('UPDATE model_jobs SET credit_deducted=true WHERE id=$1', [jobId]);
+              }
+              await client.query('COMMIT');
+            } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
+          }
           await update(jobId, { status: "succeeded", progress: 100, error: null });
           return;
         }
@@ -148,11 +179,14 @@ async function run(jobId) {
       }
     } catch (error) {
       await update(jobId, { status: "failed", error: String(error.message || error).slice(0, 300) });
+      // no credit deduction on failure
     }
   } finally {
     running.delete(jobId);
   }
 }
+
+async function runExistingJob(jobId) { return run(jobId); }
 
 async function downloadGlb(url, productId) {
   const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
@@ -172,4 +206,4 @@ async function resume() {
   rows.forEach((row) => run(row.id).catch((error) => console.error("3D job crashed:", error)));
 }
 
-module.exports = { status, start, getJob, latestJob, recentJobs, resume };
+module.exports = { status, start, getJob, latestJob, recentJobs, resume, runExistingJob };

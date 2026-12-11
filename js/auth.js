@@ -1,11 +1,11 @@
 /* ==========================================================================
-   LUMINA — Authentication state
+   Furnora — Authentication state
    The session itself is an httpOnly cookie managed by the server; this module
    only mirrors "who am I" for the UI and handles redirects to sign-in.
    ========================================================================== */
 
 const Auth = (() => {
-  const PENDING_KEY = "lumina-pending-action";
+  const PENDING_KEY = "furnora-pending-action";
   let user = null;
 
   async function init() {
@@ -22,9 +22,11 @@ const Auth = (() => {
     return user;
   }
 
-  /** `extra` carries the optional profile fields (phone, addressStreet, dateOfBirth, ...). */
+  /** `extra` carries optional/profile/registration fields. */
   async function register(name, email, password, extra) {
-    user = (await Api.post("/auth/register", { ...extra, name, email, password })).user;
+    const payload = { ...extra, name, email, password };
+    const path = payload.accountType === 'seller' ? '/auth/register/seller' : payload.accountType === 'buyer' ? '/auth/register/buyer' : '/auth/register';
+    user = (await Api.post(path, payload)).user;
     return user;
   }
 

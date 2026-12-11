@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Marketplace chat (buyer + seller, one thread)
+   Furnora — Marketplace chat (buyer + seller, one thread)
    Inbox + thread on one page. Sign-in required. The marketplace backend is
    built separately; every call below fails gracefully with a friendly note
    when the chat API is not available yet.
@@ -249,7 +249,7 @@ const ChatPage = (() => {
     list.innerHTML = chats
       .map((chat) => {
         const party = chat.otherParty || {};
-        const name = party.storeName || party.name || "LUMINA member";
+        const name = party.storeName || party.name || "Furnora member";
         const product = chat.product || {};
         return `
         <button class="chat__row${String(chat.id) === String(state.activeId) ? " is-active" : ""}" type="button" data-chat-open="${esc(chat.id)}">
@@ -297,7 +297,7 @@ const ChatPage = (() => {
       <div>
         <p class="chat__product-name">${esc(product.title || product.name || "Product")}</p>
         <p class="chat__product-price">${product.price !== undefined && product.price !== null ? esc(pkr(product.price)) : ""}</p>
-        <p class="caption-text">Chatting with ${esc(party.storeName || party.name || "LUMINA member")}${roleLabel ? ` · <span class="chat__role">${esc(roleLabel)}</span>` : ""}</p>
+        <p class="caption-text">Chatting with ${esc(party.storeName || party.name || "Furnora member")}${roleLabel ? ` · <span class="chat__role">${esc(roleLabel)}</span>` : ""}</p>
       </div>
       <div style="margin-left:auto">
         ${product.id ? `<a class="btn btn--secondary btn--sm" href="product.html?id=${encodeURIComponent(product.id)}">View product</a>` : ""}

@@ -1,12 +1,12 @@
 /* ==========================================================================
-   LUMINA Concierge — a small rule-based help desk (no AI, no external services)
+   Furnora Concierge — a small rule-based help desk (no AI, no external services)
    Keyword intents + quick-reply chips + short honest answers. Stock answers
    come straight from the catalogue API; nothing is claimed that the data
    doesn't say. Notify-me goes through the shared Notify helper.
    ========================================================================== */
 
 const Chatbot = (() => {
-  const STORE_KEY = "lumina-chat";
+  const STORE_KEY = "furnora-chat";
   const MAX_MESSAGES = 60;
   const DEFAULT_CHIPS = ["How do I order?", "Delivery time", "Is a piece in stock?", "Create an account", "Talk to a person"];
 
@@ -193,7 +193,7 @@ const Chatbot = (() => {
       actions: [{ ...SHOP, primary: true }, { type: "link", label: "Open cart", href: "cart.html" }],
     }),
     delivery: () => ({
-      text: "Most LUMINA orders arrive within 3 days. Charges and exact timing are shown at checkout once you add your address.",
+      text: "Most Furnora orders arrive within 3 days. Charges and exact timing are shown at checkout once you add your address.",
       actions: [{ type: "info", label: "Delivery & returns", key: "delivery" }],
     }),
     returns: () => ({
@@ -217,10 +217,10 @@ const Chatbot = (() => {
       actions: [{ type: "info", label: "Privacy", key: "privacy" }],
     }),
     contact: () => ({
-      text: "You can reach a person at hello@lumina.example. We reply within one working day.",
+      text: "You can reach a person at hello@furnora.example. We reply within one working day.",
       actions: [{ type: "info", label: "Contact us", key: "contact", primary: true }],
     }),
-    greeting: () => ({ text: "Hi! I can help you find your way around LUMINA. What would you like to know?" }),
+    greeting: () => ({ text: "Hi! I can help you find your way around Furnora. What would you like to know?" }),
   };
 
   const STRONG_INTENTS = new Set(["account", "delivery", "returns", "order", "contact", "greeting"]);
@@ -410,8 +410,8 @@ const Chatbot = (() => {
 
   function greet() {
     const text = currentProduct
-      ? `Hi! I can answer questions about the ${currentProduct.name}, delivery, AR, or anything else on LUMINA.`
-      : "Hi, I'm the LUMINA Concierge. I can help you find your way around, explain how ordering and AR work, and check whether a piece is in stock.";
+      ? `Hi! I can answer questions about the ${currentProduct.name}, delivery, AR, or anything else on Furnora.`
+      : "Hi, I'm the Furnora Concierge. I can help you find your way around, explain how ordering and AR work, and check whether a piece is in stock.";
     return push({ from: "bot", text });
   }
 
@@ -470,10 +470,10 @@ const Chatbot = (() => {
     panel.id = "chat-panel";
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "LUMINA Concierge");
+    panel.setAttribute("aria-label", "Furnora Concierge");
     panel.innerHTML = `
       <header class="chat__head">
-        <div><p class="chat__title">LUMINA Concierge</p><p class="chat__sub">Quick answers, no waiting</p></div>
+        <div><p class="chat__title">Furnora Concierge</p><p class="chat__sub">Quick answers, no waiting</p></div>
         <button class="chat__close" type="button" aria-label="Close chat">${Icons.svg("x", "icon--sm")}</button>
       </header>
       <div class="chat__log" role="log" aria-live="polite" aria-label="Conversation"></div>

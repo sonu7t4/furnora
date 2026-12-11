@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const PG_PORT = Number(process.env.DEV_PG_PORT) || 54329;
 const DATA_DIR = path.join(__dirname, "..", ".pgdata");
-const DB_NAME = "lumina";
+const DB_NAME = "furnora";
 
 async function main() {
   let url = process.env.DATABASE_URL;
@@ -17,11 +17,11 @@ async function main() {
     // Postgres refuses to run as root; when this script is run as root the library creates/uses a `postgres` user.
     // When already running as a non-root user (e.g. `su postgres`), do not attempt to create the user again.
     const createPostgresUser = typeof process.getuid === "function" && process.getuid() === 0;
-    pg = new EmbeddedPostgres({ databaseDir: DATA_DIR, user: "lumina", password: "lumina-dev", port: PG_PORT, persistent: true, createPostgresUser, initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog: () => {}, onError: () => {} });
+    pg = new EmbeddedPostgres({ databaseDir: DATA_DIR, user: "furnora", password: "furnora-dev", port: PG_PORT, persistent: true, createPostgresUser, initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog: () => {}, onError: () => {} });
     if (fresh) await pg.initialise();
     await pg.start();
     if (fresh) await pg.createDatabase(DB_NAME);
-    url = `postgres://lumina:lumina-dev@localhost:${PG_PORT}/${DB_NAME}`;
+    url = `postgres://furnora:furnora-dev@localhost:${PG_PORT}/${DB_NAME}`;
     console.log(`Embedded PostgreSQL ready on port ${PG_PORT}`);
   }
 
@@ -33,7 +33,7 @@ async function main() {
   await require("./seed").seed({ onlyIfEmpty: true });
   await require("./model3d").resume();
 
-  const server = require("./app").createApp().listen(config.port, () => console.log(`LUMINA running at http://localhost:${config.port}`));
+  const server = require("./app").createApp().listen(config.port, () => console.log(`Furnora running at http://localhost:${config.port}`));
 
   const shutdown = async () => {
     server.close();

@@ -11,16 +11,16 @@ function searchText(product, room, category) {
 /* ---- Marketplace seed sellers (Lahore) ----
    Seeded ONLY when no seller exists yet; reseeds never delete sellers.
    Ratings/reviews/sales for Ahmed are as specified; the other sellers'
-   review/sales counts, phones and @lumina.local emails are plausible
-   seed values. All six share the seed password 'lumina123' (change it
+   review/sales counts, phones and @furnora.local emails are plausible
+   seed values. All six share the seed password 'furnora123' (change it
    after first sign-in; each stored hash uses its own random salt). */
 const SELLERS = [
-  { name: "Ahmed Furniture House", email: "ahmed@lumina.local", storeName: "Ahmed Furniture House", storePhone: "0321-1112233", rating: 4.8, reviews: 132, sales: 86, responseTime: "~1 hour", verified: true, topSeller: true },
-  { name: "Lahore Wood Works", email: "woodworks@lumina.local", storeName: "Lahore Wood Works", storePhone: "0322-2223344", rating: 4.7, reviews: 98, sales: 64, responseTime: "~2 hours", verified: true, topSeller: false },
-  { name: "Sheesham House Lahore", email: "sheesham@lumina.local", storeName: "Sheesham House Lahore", storePhone: "0333-3334455", rating: 4.9, reviews: 154, sales: 102, responseTime: "~1 hour", verified: true, topSeller: true },
-  { name: "DHA Furniture Gallery", email: "dha@lumina.local", storeName: "DHA Furniture Gallery", storePhone: "0321-4445566", rating: 4.6, reviews: 87, sales: 57, responseTime: "~2 hours", verified: true, topSeller: false },
-  { name: "Gulberg Home Furnishers", email: "gulberg@lumina.local", storeName: "Gulberg Home Furnishers", storePhone: "0332-5556677", rating: 4.5, reviews: 76, sales: 49, responseTime: "~2 hours", verified: false, topSeller: false },
-  { name: "Model Town Furniture", email: "modeltown@lumina.local", storeName: "Model Town Furniture", storePhone: "0323-6667788", rating: 4.4, reviews: 61, sales: 38, responseTime: "~2 hours", verified: false, topSeller: false },
+  { name: "Ahmed Furniture House", email: "ahmed@furnora.local", storeName: "Ahmed Furniture House", storePhone: "0321-1112233", rating: 4.8, reviews: 132, sales: 86, responseTime: "~1 hour", verified: true, topSeller: true },
+  { name: "Lahore Wood Works", email: "woodworks@furnora.local", storeName: "Lahore Wood Works", storePhone: "0322-2223344", rating: 4.7, reviews: 98, sales: 64, responseTime: "~2 hours", verified: true, topSeller: false },
+  { name: "Sheesham House Lahore", email: "sheesham@furnora.local", storeName: "Sheesham House Lahore", storePhone: "0333-3334455", rating: 4.9, reviews: 154, sales: 102, responseTime: "~1 hour", verified: true, topSeller: true },
+  { name: "DHA Furniture Gallery", email: "dha@furnora.local", storeName: "DHA Furniture Gallery", storePhone: "0321-4445566", rating: 4.6, reviews: 87, sales: 57, responseTime: "~2 hours", verified: true, topSeller: false },
+  { name: "Gulberg Home Furnishers", email: "gulberg@furnora.local", storeName: "Gulberg Home Furnishers", storePhone: "0332-5556677", rating: 4.5, reviews: 76, sales: 49, responseTime: "~2 hours", verified: false, topSeller: false },
+  { name: "Model Town Furniture", email: "modeltown@furnora.local", storeName: "Model Town Furniture", storePhone: "0323-6667788", rating: 4.4, reviews: 61, sales: 38, responseTime: "~2 hours", verified: false, topSeller: false },
 ];
 
 /* Catalogue positions sold as 'used' (8 of 47); the rest are 'new'. */
@@ -54,7 +54,7 @@ async function seed({ onlyIfEmpty = false } = {}) {
           `INSERT INTO users (name, email, password_hash, is_seller, store_name, store_city, store_phone, whatsapp,
              seller_rating, seller_reviews, seller_sales, response_time, verified_seller, top_seller, plan)
            VALUES ($1,$2,$3,true,$4,'Lahore',$5,$5,$6,$7,$8,$9,$10,$11,'pro')`,
-          [s.name, s.email, await hashPassword("lumina123"), s.storeName, s.storePhone, s.rating, s.reviews, s.sales, s.responseTime, s.verified, s.topSeller]
+          [s.name, s.email, await hashPassword("furnora123"), s.storeName, s.storePhone, s.rating, s.reviews, s.sales, s.responseTime, s.verified, s.topSeller]
         );
         sellersSeeded++;
       }

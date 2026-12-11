@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Admin — LUMINA</title>
+    <title>Admin — Furnora</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,6 +30,24 @@
       .mp-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 92vw); padding: var(--space-6); background: var(--color-surface); border-left: 1px solid var(--color-border); box-shadow: var(--shadow-lg); z-index: var(--z-drawer); overflow-y: auto; }
       .mp-drawer h2 { font-family: var(--font-display); font-size: var(--fs-24); margin-bottom: var(--space-4); }
       @media (max-width: 767px) { .mp-bar-row { grid-template-columns: 110px 1fr 90px; } }
+      /* Trend chart (vertical bars) */
+      .mp-trend { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding: var(--space-3) 0 0; overflow-x: auto; }
+      .mp-trend__col { flex: 1 1 0; min-width: 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+      .mp-trend__bar { width: 100%; max-width: 46px; background: var(--color-secondary); border-radius: 2px 2px 0 0; min-height: 2px; }
+      .mp-trend__col:hover .mp-trend__bar { filter: brightness(0.92); }
+      .mp-trend__label { font-size: 10px; color: var(--color-text-secondary); white-space: nowrap; transform: rotate(-45deg); transform-origin: top left; height: 22px; }
+      /* KPI delta badges */
+      .mp-delta { display: inline-block; margin-top: 6px; font-size: var(--fs-12); font-weight: var(--fw-medium); }
+      .mp-delta--up { color: var(--color-success, #1a7f4b); }
+      .mp-delta--down { color: var(--color-danger, #b3261e); }
+      .mp-delta--flat { color: var(--color-text-secondary); }
+      /* Needs-attention queue */
+      .mp-attention { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); }
+      .mp-attention__item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); text-align: left; cursor: pointer; font: inherit; color: inherit; }
+      .mp-attention__item:hover { border-color: var(--color-secondary); }
+      .mp-attention__count { font-family: var(--font-display); font-size: var(--fs-24); }
+      .mp-attention__count--zero { color: var(--color-text-secondary); }
+      .mp-range { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-4); flex-wrap: wrap; }
     </style>
   </head>
   <body data-page="admin">

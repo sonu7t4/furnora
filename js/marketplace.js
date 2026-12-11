@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Marketplace helper (buyer frontend, Part C)
+   Furnora — Marketplace helper (buyer frontend, Part C)
    Shared helpers for the marketplace buyer pages: buyer/seller mode,
    seller cards, product badges, reviews and the order-status timeline.
    Calls the marketplace API; every call fails gracefully (the caller shows
@@ -8,7 +8,7 @@
    ========================================================================== */
 
 const Marketplace = (() => {
-  const MODE_KEY = "lumina-mode";
+  const MODE_KEY = "furnora-mode";
   const CITIES = ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan"];
   const ORDER_STEPS = ["Placed", "Confirmed", "Out for delivery", "Delivered", "Review requested"];
 

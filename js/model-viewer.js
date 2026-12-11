@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Reusable 3D / AR product viewer
+   Furnora — Reusable 3D / AR product viewer
    Built on Google's <model-viewer> web component, loaded on demand.
    Models are resolved through getProductModel() in config.js, so swapping a
    product's model never requires touching this file.

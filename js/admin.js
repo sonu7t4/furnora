@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Admin panel (owner only)
+   Furnora — Admin panel (owner only)
    Products, categories and rooms, photo + GLB uploads, and the optional photo-to-3D job.
    The server enforces everything here (role, validation, file checks); this page only makes it pleasant.
    ========================================================================== */
@@ -16,8 +16,9 @@ const AdminPage = (() => {
     editor: null, // { product, isNew, dirty, ... } while the product form is open
     /* Marketplace admin (separate backend, /api/marketplace/admin/*). Loaded lazily per tab. */
     mp: {
-      users: [], listings: [], orders: [], disputes: [], partners: [], reports: null, settings: null,
+      users: [], listings: [], orders: [], disputes: [], partners: [], reports: null, overview: null, settings: null,
       userQuery: "", userDetail: null, listingStatus: "pending", overviewLoaded: false,
+      reportsRange: "30d", ordersTotal: 0, ordersPage: 1, ordersPageSize: 50,
     },
   };
   let root;
@@ -810,15 +811,64 @@ const AdminPage = (() => {
   const mpUnavailable = (title) =>
     mpEmpty(title, "The marketplace admin service is still being connected. This section will fill in once the marketplace backend is live — please try again later.");
 
+  const MP_RANGES = [
+    ["today", "Today"],
+    ["7d", "7 days"],
+    ["30d", "30 days"],
+    ["90d", "90 days"],
+    ["month", "This month"],
+    ["all", "All time"],
+  ];
+
+  function mpRangeSelect() {
+    return `<div class="mp-range">
+      <label class="field__label" for="mp-range">Period</label>
+      <select class="select" id="mp-range" data-mp-range>
+        ${MP_RANGES.map(([value, label]) => `<option value="${value}"${state.mp.reportsRange === value ? " selected" : ""}>${label}</option>`).join("")}
+      </select>
+    </div>`;
+  }
+
+  function mpDelta(value) {
+    const n = Number(value) || 0;
+    const cls = n > 0 ? "up" : n < 0 ? "down" : "flat";
+    const arrow = n > 0 ? "▲" : n < 0 ? "▼" : "◆";
+    return `<span class="mp-delta mp-delta--${cls}">${arrow} ${Math.abs(n)}% vs prev</span>`;
+  }
+
+  /** Vertical bar chart of the report trend (sales per bucket). */
+  function mpTrendChart(trend) {
+    const rows = Array.isArray(trend) ? trend : [];
+    if (!rows.length) return `<p class="admin__note">No sales in this period yet.</p>`;
+    const max = Math.max(1, ...rows.map((r) => Number(r.sales) || 0));
+    const step = Math.max(1, Math.ceil(rows.length / 8));
+    return `<div class="mp-trend">${rows.map((r, i) => {
+      const height = Math.max(2, Math.round(((Number(r.sales) || 0) / max) * 100));
+      const date = new Date(r.date);
+      const label = Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-PK", { day: "numeric", month: "short" });
+      return `<div class="mp-trend__col" title="${esc(label)} — ${esc(mpPrice(r.sales))} · ${esc(String(r.orders || 0))} orders">
+        <span class="mp-trend__bar" style="height:${height}%"></span>
+        <span class="mp-trend__label">${i % step === 0 ? esc(label) : ""}</span>
+      </div>`;
+    }).join("")}</div>`;
+  }
+
+  const VERIFY_LABEL = { pending: "Pending review", verified: "Verified", rejected: "Rejected" };
+
   async function mpLoad(kind) {
     const mp = state.mp;
     try {
       if (kind === "users") mp.users = (await Api.get("/marketplace/admin/users")).users || [];
       else if (kind === "listings") mp.listings = (await Api.get(`/marketplace/admin/listings?status=${encodeURIComponent(mp.listingStatus)}`)).listings || [];
-      else if (kind === "orders") mp.orders = (await Api.get("/marketplace/admin/orders")).orders || [];
+      else if (kind === "orders") {
+        const res = await Api.get(`/marketplace/admin/orders?page=${mp.ordersPage}&pageSize=${mp.ordersPageSize}`);
+        mp.orders = res.orders || [];
+        mp.ordersTotal = res.total || 0;
+      }
       else if (kind === "disputes") mp.disputes = (await Api.get("/marketplace/admin/disputes")).disputes || [];
       else if (kind === "settings") mp.settings = await Api.get("/marketplace/admin/settings");
-      else if (kind === "reports") mp.reports = await Api.get("/marketplace/admin/reports");
+      else if (kind === "reports") mp.reports = await Api.get(`/marketplace/admin/reports?range=${encodeURIComponent(mp.reportsRange)}`);
+      else if (kind === "overview") mp.overview = await Api.get(`/marketplace/admin/overview?range=${encodeURIComponent(mp.reportsRange)}`);
       else if (kind === "partners") mp.partners = (await Api.get("/marketplace/admin/delivery-partners")) || [];
       return true;
     } catch (error) {
@@ -842,55 +892,65 @@ const AdminPage = (() => {
 
   async function renderMpOverview(view) {
     view.innerHTML = `<p class="admin__note">Loading marketplace overview…</p>`;
-    const [reportsOk, usersOk, ordersOk] = await Promise.all([mpLoad("reports"), mpLoad("users"), mpLoad("orders")]);
-    if (!reportsOk && !usersOk && !ordersOk) {
+    if (!(await mpLoad("overview"))) {
       view.innerHTML = mpUnavailable("Marketplace overview");
       return;
     }
-    const r = state.mp.reports || {};
-    const users = state.mp.users;
-    const sellers = users.filter((u) => u.isSeller || u.role === "seller");
-    const monthStart = new Date();
-    monthStart.setDate(1);
-    monthStart.setHours(0, 0, 0, 0);
-    const ordersThisMonth = state.mp.orders.filter((o) => o.createdAt && new Date(o.createdAt) >= monthStart).length;
-    const pending = state.mp.listings.length; // listings queue loads on its own tab; show reports value when present
-    const stats = [
-      ["Total users", users.length || r.usersCount || "—"],
-      ["Active sellers", sellers.length || r.sellersCount || "—"],
-      ["Live listings", r.liveListings ?? "—"],
-      ["Orders this month", r.ordersCountThisMonth ?? ordersThisMonth],
-      ["Gross sales", mpPrice(r.salesTotal ?? 0)],
-      ["Commission earned", mpPrice(r.commissionTotal ?? 0)],
-      ["Pending approvals", r.pendingApprovals ?? pending],
-      ["Open disputes", (state.mp.disputes || []).length || r.openDisputes || "—"],
+    const o = state.mp.overview || {};
+    const r = o.reports || {};
+    const attention = o.attention || {};
+    const activity = Array.isArray(o.activity) ? o.activity : [];
+    const kpis = [
+      ["Gross sales", mpPrice(r.salesTotal ?? 0), mpDelta(r.deltas?.sales)],
+      ["Commission earned", mpPrice(r.commissionTotal ?? 0), mpDelta(r.deltas?.commission)],
+      ["Orders", String(r.ordersCount ?? 0), mpDelta(r.deltas?.orders)],
+      ["Take rate", `${r.takeRate ?? 0}%`, ""],
+      ["Active sellers", String(r.sellersCount ?? 0), ""],
+      ["Live listings", String(r.liveListings ?? 0), ""],
+      ["Pending approvals", String(r.pendingApprovals ?? 0), ""],
+      ["Open disputes", String(r.openDisputes ?? 0), ""],
     ];
-    const byCategory = Array.isArray(r.byCategory) ? r.byCategory : [];
-    const maxCategory = Math.max(0, ...byCategory.map((c) => Number(c.sales || c.total || 0)));
-    const topSellers = Array.isArray(r.topSellers) ? r.topSellers : [];
+    const attentionItems = [
+      ["Seller verifications", attention.pendingSellerVerifications ?? 0, "users"],
+      ["Listings to review", attention.pendingListings ?? 0, "listings"],
+      ["Open disputes", attention.openDisputes ?? 0, "disputes"],
+      ["Orders stuck >48h", attention.stuckOrders ?? 0, "orders"],
+      ["Low stock items", attention.lowStock ?? 0, "products"],
+    ];
     view.innerHTML = `
+      ${mpRangeSelect()}
       <div class="mp-stats">
-        ${stats.map(([label, value]) => `<div class="mp-stat"><p class="mp-stat__value">${esc(String(value))}</p><p class="mp-stat__label">${esc(label)}</p></div>`).join("")}
+        ${kpis.map(([label, value, delta]) => `<div class="mp-stat"><p class="mp-stat__value">${esc(String(value))}</p><p class="mp-stat__label">${esc(label)}</p>${delta}</div>`).join("")}
       </div>
-      <section class="admin-card" aria-labelledby="mp-cat-title">
-        <h2 class="admin-card__title" id="mp-cat-title">Sales by category</h2>
-        ${byCategory.length
-          ? `<div class="mp-bars">${byCategory.map((c) => {
-              const value = Number(c.sales || c.total || 0);
-              const width = maxCategory ? Math.round((value / maxCategory) * 100) : 0;
-              return `<div class="mp-bar-row"><span>${esc(c.category || c.name || "Other")}</span><span class="mp-bar"><span style="width:${width}%"></span></span><span class="mp-bar-row__value">${esc(mpPrice(value))}</span></div>`;
-            }).join("")}</div>`
-          : `<p class="admin__note">No category sales to show yet.</p>`}
+
+      <section class="admin-card" aria-labelledby="mp-att-title">
+        <h2 class="admin-card__title" id="mp-att-title">Needs attention</h2>
+        <div class="mp-attention">
+          ${attentionItems.map(([label, count, tab]) => `<button class="mp-attention__item" type="button" data-mp-goto="${tab}">
+            <span>${esc(label)}<span class="admin-table__id">${count ? "Action needed" : "All clear"}</span></span>
+            <span class="mp-attention__count${count ? "" : " mp-attention__count--zero"}">${esc(String(count))}</span>
+          </button>`).join("")}
+        </div>
       </section>
-      <section class="admin-card" aria-labelledby="mp-top-title">
-        <h2 class="admin-card__title" id="mp-top-title">Top sellers</h2>
-        ${topSellers.length
-          ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Seller</th><th>Sales</th><th>Orders</th></tr></thead><tbody>
-            ${topSellers.map((s) => `<tr><td><span class="admin-table__name">${esc(s.storeName || s.name || "Seller")}</span><span class="admin-table__id">${esc(s.name || "")}</span></td><td>${esc(mpPrice(s.sales || s.total || 0))}</td><td>${esc(String(s.orders ?? s.ordersCount ?? "—"))}</td></tr>`).join("")}
+
+      <section class="admin-card" aria-labelledby="mp-trend-title">
+        <h2 class="admin-card__title" id="mp-trend-title">Sales trend · ${esc(r.range?.label || "")}</h2>
+        ${mpTrendChart(r.trend)}
+      </section>
+
+      <section class="admin-card" aria-labelledby="mp-act-title">
+        <h2 class="admin-card__title" id="mp-act-title">Recent activity</h2>
+        ${activity.length
+          ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th></tr></thead><tbody>
+            ${activity.map((a) => `<tr>
+              <td>${esc(mpDate(a.createdAt))}</td>
+              <td>${esc(a.actorName || a.actorRole || "System")}</td>
+              <td>${esc(String(a.action || "").replaceAll("_", " "))}</td>
+              <td>${esc(`${a.entityType || ""}${a.entityId ? ` #${a.entityId}` : ""}`)}</td>
+            </tr>`).join("")}
             </tbody></table></div>`
-          : `<p class="admin__note">No seller sales to show yet.</p>`}
-      </section>
-      ${state.mp.userDetail ? mpUserDrawer() : ""}`;
+          : `<p class="admin__note">No admin activity recorded yet.</p>`}
+      </section>`;
   }
 
   /* ---- Users (read-only — no verify/suspend endpoint exists) ---- */
@@ -917,7 +977,7 @@ const AdminPage = (() => {
           <input class="input" id="mp-user-q" type="search" placeholder="Search name, email, store or city" value="${esc(state.mp.userQuery)}" data-mp-user-q />
         </div>
       </div>
-      <p class="admin__note">${state.mp.users.length} users. User management is read-only here — there is no verify or suspend action on the server yet, so none is shown.</p>
+      <p class="admin__note">${state.mp.users.length} users. Open a user to verify/reject a seller or suspend an account.</p>
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead><tr><th>Name</th><th>Role</th><th>City</th><th>Joined</th><th>Orders / sales</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -941,6 +1001,10 @@ const AdminPage = (() => {
   function mpUserDrawer() {
     const u = state.mp.userDetail;
     if (!u) return "";
+    const isSeller = u.isSeller || u.role === "seller";
+    const isAdmin = u.role === "admin";
+    const suspended = u.status === "suspended" || u.suspended;
+    const verifyStatus = u.sellerVerificationStatus || (u.verifiedSeller ? "verified" : "pending");
     return `
       <div class="mp-drawer-backdrop" data-mp-user-close></div>
       <aside class="mp-drawer" role="dialog" aria-label="User details">
@@ -948,16 +1012,62 @@ const AdminPage = (() => {
         <h2>${esc(u.name || "User")}</h2>
         <dl class="spec-list">
           <div class="spec-row"><dt>Email</dt><dd>${esc(u.email || "—")}</dd></div>
-          <div class="spec-row"><dt>Role</dt><dd>${esc(u.isSeller || u.role === "seller" ? "Seller" : u.role === "admin" ? "Admin" : "Buyer")}</dd></div>
+          <div class="spec-row"><dt>Role</dt><dd>${esc(isSeller ? "Seller" : isAdmin ? "Admin" : "Buyer")}</dd></div>
           ${u.storeName ? `<div class="spec-row"><dt>Store</dt><dd>${esc(u.storeName)}</dd></div>` : ""}
           <div class="spec-row"><dt>City</dt><dd>${esc(u.city || "—")}</dd></div>
           <div class="spec-row"><dt>Joined</dt><dd>${esc(mpDate(u.createdAt || u.joinedAt))}</dd></div>
           <div class="spec-row"><dt>Orders</dt><dd>${esc(String(u.orders ?? "—"))}</dd></div>
           <div class="spec-row"><dt>Sales</dt><dd>${u.sales !== undefined && u.sales !== null ? esc(mpPrice(u.sales)) : "—"}</dd></div>
-          <div class="spec-row"><dt>Status</dt><dd>${esc(u.status === "suspended" ? "Suspended" : "Active")}</dd></div>
+          ${isSeller ? `<div class="spec-row"><dt>Verification</dt><dd><span class="chip">${esc(VERIFY_LABEL[verifyStatus] || verifyStatus)}</span></dd></div>` : ""}
+          <div class="spec-row"><dt>Status</dt><dd><span class="chip chip--${suspended ? "out_of_stock" : "in_stock"}">${esc(suspended ? "Suspended" : "Active")}</span></dd></div>
         </dl>
-        <p class="field__hint">Admin action — coming from user management. Verify and suspend controls will appear here once the server provides them; nothing here changes a user's account.</p>
+        ${isAdmin ? `<p class="field__hint">Admin accounts can't be suspended here.</p>` : `
+        <div class="admin-actions">
+          ${isSeller ? `
+            ${verifyStatus !== "verified" ? `<button class="btn btn--primary btn--sm" type="button" data-mp-verify="${esc(u.id)}">Verify seller</button>` : ""}
+            ${verifyStatus !== "rejected" ? `<button class="btn btn--secondary btn--sm" type="button" data-mp-verify-reject="${esc(u.id)}">Reject seller</button>` : ""}
+          ` : ""}
+          <button class="btn btn--secondary btn--sm" type="button" data-mp-suspend="${esc(u.id)}" data-mp-suspended="${suspended ? "0" : "1"}">${suspended ? "Reinstate account" : "Suspend account"}</button>
+        </div>`}
       </aside>`;
+  }
+
+  async function verifySeller(id, status) {
+    let note = "";
+    if (status === "rejected") {
+      note = window.prompt("Why is this seller rejected? (shown to the seller)", "");
+      if (note === null) return;
+    } else if (!window.confirm("Mark this seller as verified? They can start selling immediately.")) {
+      return;
+    }
+    try {
+      await Api.patch(`/marketplace/admin/sellers/${encodeURIComponent(id)}/verification`, { status, note: note.trim() });
+      UI.notify(status === "verified" ? "Seller verified." : "Seller rejected.", "success");
+      await mpLoad("users");
+      state.mp.userDetail = state.mp.users.find((u) => String(u.id) === String(id)) || state.mp.userDetail;
+      render();
+    } catch (error) {
+      fail(error, "We couldn't update that seller. Please try again.");
+    }
+  }
+
+  async function toggleSuspend(id, suspend) {
+    let reason = "";
+    if (suspend) {
+      reason = window.prompt("Reason for suspending this account? (recorded in the audit log)", "");
+      if (reason === null) return;
+    } else if (!window.confirm("Reinstate this account?")) {
+      return;
+    }
+    try {
+      await Api.patch(`/marketplace/admin/users/${encodeURIComponent(id)}/suspend`, { suspended: suspend, reason: reason.trim() });
+      UI.notify(suspend ? "Account suspended." : "Account reinstated.", "success");
+      await mpLoad("users");
+      state.mp.userDetail = state.mp.users.find((u) => String(u.id) === String(id)) || state.mp.userDetail;
+      render();
+    } catch (error) {
+      fail(error, "We couldn't update that account. Please try again.");
+    }
   }
 
   /* ---- Listings moderation ---- */
@@ -1021,24 +1131,33 @@ const AdminPage = (() => {
       return;
     }
     const orders = state.mp.orders;
+    const total = state.mp.ordersTotal;
+    const pageSize = state.mp.ordersPageSize;
+    const page = state.mp.ordersPage;
+    const pages = Math.max(1, Math.ceil(total / pageSize));
     view.innerHTML = `
-      <p class="admin__note">${orders.length} order${orders.length === 1 ? "" : "s"}. Statuses run Placed → Confirmed → Out for delivery → Delivered → Review requested.</p>
+      <p class="admin__note">${total} order${total === 1 ? "" : "s"} total · showing page ${page} of ${pages}. Statuses run Placed → Confirmed → Out for delivery → Delivered → Review requested.</p>
       <div class="admin-table-wrap">
         <table class="admin-table">
-          <thead><tr><th>Order</th><th>Buyer</th><th>Seller</th><th>Status</th><th>Payment</th><th>Total</th><th>Commission</th></tr></thead>
+          <thead><tr><th>Order</th><th>Buyer</th><th>Seller</th><th>Items</th><th>Status</th><th>Payment</th><th>Total</th><th>Commission</th></tr></thead>
           <tbody>
             ${orders.length ? orders.map((o) => `
               <tr>
                 <td><span class="admin-table__name">${esc(o.orderNumber || o.number || o.id)}</span><span class="admin-table__id">${esc(mpDate(o.createdAt))}</span></td>
                 <td>${esc(o.buyerName || o.buyer?.name || "—")}</td>
-                <td>${esc(o.sellerName || o.seller?.name || o.storeName || "—")}</td>
+                <td>${esc(o.sellerStoreName || o.sellerName || o.seller?.name || "—")}</td>
+                <td>${esc(String(o.itemCount ?? "—"))}</td>
                 <td><span class="chip">${esc(o.status || "—")}</span></td>
                 <td>${esc(o.paymentMethod || o.payment || "—")}</td>
                 <td>${o.total !== undefined && o.total !== null ? esc(mpPrice(o.total)) : "—"}</td>
                 <td>${o.commission !== undefined && o.commission !== null ? esc(mpPrice(o.commission)) : "—"}</td>
-              </tr>`).join("") : `<tr><td colspan="7" class="admin-empty">No orders yet.</td></tr>`}
+              </tr>`).join("") : `<tr><td colspan="8" class="admin-empty">No orders yet.</td></tr>`}
           </tbody>
         </table>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn--secondary btn--sm" type="button" data-mp-orders-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>Previous</button>
+        <button class="btn btn--secondary btn--sm" type="button" data-mp-orders-page="${page + 1}" ${page >= pages ? "disabled" : ""}>Next</button>
       </div>`;
   }
 
@@ -1080,8 +1199,13 @@ const AdminPage = (() => {
       <form class="admin-form" data-mp-settings-form novalidate>
         <section class="admin-card" aria-labelledby="mp-comm-title">
           <h2 class="admin-card__title" id="mp-comm-title">Commission &amp; free allowances</h2>
-          <p class="admin__note">Commission is 7% after a seller's first 3 free sales. Free sales and the Basic 3 active listings are separate counters.</p>
+          <p class="admin__note">${s.launchFree ? `Launch period is <strong>active until ${esc(s.launchFreeUntil || "")}</strong> — no commission or fees are charged, and subscriptions are free.` : "Charges are live. Commission is applied after a seller's free sales, and plans/promotions are billed to the wallet."} Free sales and the Basic active listings are separate counters.</p>
           <div class="admin-grid">
+            <div class="field">
+              <label class="field__label" for="mp-launch-until">Free launch period ends</label>
+              <div class="field__control"><input class="input" id="mp-launch-until" name="launchFreeUntil" type="date" value="${esc(s.launchFreeUntil || "")}" /></div>
+              <p class="field__hint">Until this date nothing is charged to sellers or buyers. Set a past date to start charging.</p>
+            </div>
             <div class="field">
               <label class="field__label" for="mp-commission">Commission rate (%)</label>
               <div class="field__control"><input class="input" id="mp-commission" name="commissionRate" type="number" min="0" max="100" step="0.5" value="${s.commissionRate ?? 7}" required /></div>
@@ -1150,6 +1274,7 @@ const AdminPage = (() => {
       featuredPrice: mpNum(form.elements.featuredPrice, 3000),
       plans: { basic: planValues("basic"), pro: planValues("pro"), premium: planValues("premium") },
     };
+    if (form.elements.launchFreeUntil) body.launchFreeUntil = form.elements.launchFreeUntil.value;
     try {
       state.mp.settings = await Api.put("/marketplace/admin/settings", body);
       UI.notify("Marketplace settings saved.", "success");
@@ -1260,54 +1385,94 @@ const AdminPage = (() => {
       return;
     }
     const r = state.mp.reports || {};
+    const trend = Array.isArray(r.trend) ? r.trend : [];
     const byCategory = Array.isArray(r.byCategory) ? r.byCategory : [];
     const topSellers = Array.isArray(r.topSellers) ? r.topSellers : [];
+    const payouts = Array.isArray(r.payouts) ? r.payouts : [];
+    const statusBreakdown = Array.isArray(r.orderStatusBreakdown) ? r.orderStatusBreakdown : [];
+    const maxCategory = Math.max(1, ...byCategory.map((c) => Number(c.sales) || 0));
+    const maxStatus = Math.max(1, ...statusBreakdown.map((s) => Number(s.count) || 0));
+    const rangeLabel = esc(r.range?.label || "");
     view.innerHTML = `
+      ${mpRangeSelect()}
+      <p class="admin__note">Showing <strong>${rangeLabel}</strong>. ${esc(String(r.cancelledCount ?? 0))} cancelled order(s) excluded from totals.</p>
       <div class="mp-stats">
-        <div class="mp-stat"><p class="mp-stat__value">${esc(mpPrice(r.salesTotal ?? 0))}</p><p class="mp-stat__label">Gross sales</p></div>
-        <div class="mp-stat"><p class="mp-stat__value">${esc(mpPrice(r.commissionTotal ?? 0))}</p><p class="mp-stat__label">Commission earned</p></div>
-        <div class="mp-stat"><p class="mp-stat__value">${esc(String(r.ordersCount ?? "—"))}</p><p class="mp-stat__label">Orders</p></div>
-        <div class="mp-stat"><p class="mp-stat__value">${esc(String(r.sellersCount ?? "—"))}</p><p class="mp-stat__label">Sellers</p></div>
+        <div class="mp-stat"><p class="mp-stat__value">${esc(mpPrice(r.salesTotal ?? 0))}</p><p class="mp-stat__label">Gross sales</p>${mpDelta(r.deltas?.sales)}</div>
+        <div class="mp-stat"><p class="mp-stat__value">${esc(mpPrice(r.commissionTotal ?? 0))}</p><p class="mp-stat__label">Commission earned</p>${mpDelta(r.deltas?.commission)}</div>
+        <div class="mp-stat"><p class="mp-stat__value">${esc(String(r.ordersCount ?? 0))}</p><p class="mp-stat__label">Orders</p>${mpDelta(r.deltas?.orders)}</div>
+        <div class="mp-stat"><p class="mp-stat__value">${esc(`${r.takeRate ?? 0}%`)}</p><p class="mp-stat__label">Take rate</p></div>
       </div>
-      <section class="admin-card" aria-labelledby="mp-rep-sales">
-        <h2 class="admin-card__title" id="mp-rep-sales">Sales report</h2>
-        <p class="admin__note">Gross sales ${esc(mpPrice(r.salesTotal ?? 0))} across ${esc(String(r.ordersCount ?? "—"))} orders.</p>
-        <div class="admin-actions"><button class="btn btn--secondary btn--sm" type="button" data-mp-csv="sales">Download CSV</button></div>
+
+      <section class="admin-card" aria-labelledby="mp-rep-trend">
+        <h2 class="admin-card__title" id="mp-rep-trend">Sales trend</h2>
+        ${mpTrendChart(trend)}
       </section>
-      <section class="admin-card" aria-labelledby="mp-rep-comm">
-        <h2 class="admin-card__title" id="mp-rep-comm">Commission report</h2>
-        <p class="admin__note">Commission earned ${esc(mpPrice(r.commissionTotal ?? 0))} at the configured rate, after each seller's free sales.</p>
-        <div class="admin-actions"><button class="btn btn--secondary btn--sm" type="button" data-mp-csv="commission">Download CSV</button></div>
+
+      <section class="admin-card" aria-labelledby="mp-rep-status">
+        <h2 class="admin-card__title" id="mp-rep-status">Orders by status</h2>
+        ${statusBreakdown.length
+          ? `<div class="mp-bars">${statusBreakdown.map((s) => {
+              const width = Math.round((Number(s.count) / maxStatus) * 100);
+              return `<div class="mp-bar-row"><span>${esc(String(s.status).replaceAll("_", " "))}</span><span class="mp-bar"><span style="width:${width}%"></span></span><span class="mp-bar-row__value">${esc(String(s.count))}</span></div>`;
+            }).join("")}</div>`
+          : `<p class="admin__note">No orders in this period.</p>`}
       </section>
-      <section class="admin-card" aria-labelledby="mp-rep-sellers">
-        <h2 class="admin-card__title" id="mp-rep-sellers">Seller performance</h2>
-        ${topSellers.length ? `<p class="admin__note">${topSellers.map((s) => `${s.storeName || s.name || "Seller"} — ${mpPrice(s.sales || s.total || 0)}`).join("; ")}</p>` : `<p class="admin__note">No seller sales to show yet.</p>`}
-        <div class="admin-actions"><button class="btn btn--secondary btn--sm" type="button" data-mp-csv="sellers">Download CSV</button></div>
-      </section>`;
-    view.dataset.mpByCategory = JSON.stringify(byCategory);
-    view.dataset.mpTopSellers = JSON.stringify(topSellers);
+
+      <section class="admin-card" aria-labelledby="mp-rep-cat">
+        <h2 class="admin-card__title" id="mp-rep-cat">Sales by category</h2>
+        ${byCategory.length
+          ? `<div class="mp-bars">${byCategory.map((c) => {
+              const value = Number(c.sales) || 0;
+              const width = Math.round((value / maxCategory) * 100);
+              return `<div class="mp-bar-row"><span>${esc(c.category || "Other")}</span><span class="mp-bar"><span style="width:${width}%"></span></span><span class="mp-bar-row__value">${esc(mpPrice(value))}</span></div>`;
+            }).join("")}</div>`
+          : `<p class="admin__note">No category sales in this period.</p>`}
+      </section>
+
+      <section class="admin-card" aria-labelledby="mp-rep-top">
+        <h2 class="admin-card__title" id="mp-rep-top">Top sellers</h2>
+        ${topSellers.length
+          ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Seller</th><th>Sales</th><th>Commission</th><th>Orders</th></tr></thead><tbody>
+            ${topSellers.map((s) => `<tr><td><span class="admin-table__name">${esc(s.storeName || s.name || "Seller")}</span><span class="admin-table__id">${esc(s.name || "")}</span></td><td>${esc(mpPrice(s.sales))}</td><td>${esc(mpPrice(s.commission))}</td><td>${esc(String(s.orders ?? 0))}</td></tr>`).join("")}
+            </tbody></table></div>`
+          : `<p class="admin__note">No seller sales in this period.</p>`}
+      </section>
+
+      <section class="admin-card" aria-labelledby="mp-rep-payouts">
+        <h2 class="admin-card__title" id="mp-rep-payouts">Seller payouts</h2>
+        <p class="admin__note">Net payout is the amount owed to each seller after commission for ${rangeLabel}.</p>
+        ${payouts.length
+          ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Seller</th><th>Gross sales</th><th>Commission</th><th>Net payout</th><th>Orders</th></tr></thead><tbody>
+            ${payouts.map((p) => `<tr><td><span class="admin-table__name">${esc(p.storeName || p.name || "Seller")}</span><span class="admin-table__id">${esc(p.name || "")}</span></td><td>${esc(mpPrice(p.sales))}</td><td>${esc(mpPrice(p.commission))}</td><td>${esc(mpPrice(p.payout))}</td><td>${esc(String(p.orders ?? 0))}</td></tr>`).join("")}
+            </tbody></table></div>`
+          : `<p class="admin__note">No payouts in this period.</p>`}
+      </section>
+
+      <div class="admin-actions">
+        <button class="btn btn--secondary btn--sm" type="button" data-mp-csv="sales">Download sales CSV</button>
+        <button class="btn btn--secondary btn--sm" type="button" data-mp-csv="commission">Download commission CSV</button>
+        <button class="btn btn--secondary btn--sm" type="button" data-mp-csv="sellers">Download payouts CSV</button>
+      </div>`;
   }
 
   function downloadMpCsv(kind) {
     const r = state.mp.reports || {};
-    const view = $("[data-admin-view]");
+    const trend = Array.isArray(r.trend) ? r.trend : [];
+    const payouts = Array.isArray(r.payouts) ? r.payouts : [];
     let rows = [];
-    let filename = "lumina-report.csv";
+    let filename = "furnora-report.csv";
     if (kind === "sales") {
-      filename = "lumina-sales-report.csv";
-      rows = [["Metric", "Value"], ["Gross sales (PKR)", r.salesTotal ?? 0], ["Orders", r.ordersCount ?? 0], ["Sellers", r.sellersCount ?? 0]];
-      try {
-        JSON.parse(view.dataset.mpByCategory || "[]").forEach((c) => rows.push([`Category: ${c.category || c.name || "Other"}`, c.sales || c.total || 0]));
-      } catch (error) { /* category rows are optional */ }
+      filename = "furnora-sales-report.csv";
+      rows = [["Date", "Orders", "Gross sales (PKR)", "Commission (PKR)"]];
+      trend.forEach((t) => rows.push([t.date ? new Date(t.date).toISOString().slice(0, 10) : "", t.orders ?? 0, t.sales ?? 0, t.commission ?? 0]));
     } else if (kind === "commission") {
-      filename = "lumina-commission-report.csv";
-      rows = [["Metric", "Value"], ["Commission earned (PKR)", r.commissionTotal ?? 0], ["Gross sales (PKR)", r.salesTotal ?? 0], ["Orders", r.ordersCount ?? 0]];
+      filename = "furnora-commission-report.csv";
+      rows = [["Seller", "Store", "Gross sales (PKR)", "Commission (PKR)", "Net payout (PKR)", "Orders"]];
+      payouts.forEach((p) => rows.push([p.name || "", p.storeName || "", p.sales ?? 0, p.commission ?? 0, p.payout ?? 0, p.orders ?? 0]));
     } else {
-      filename = "lumina-seller-performance.csv";
-      rows = [["Seller", "Store", "Sales (PKR)", "Orders"]];
-      try {
-        JSON.parse(view.dataset.mpTopSellers || "[]").forEach((s) => rows.push([s.name || "", s.storeName || "", s.sales || s.total || 0, s.orders ?? s.ordersCount ?? ""]));
-      } catch (error) { /* seller rows are optional */ }
+      filename = "furnora-seller-payouts.csv";
+      rows = [["Seller", "Store", "Rating", "Reviews", "Orders", "Gross sales (PKR)", "Commission (PKR)", "Net payout (PKR)"]];
+      payouts.forEach((p) => rows.push([p.name || "", p.storeName || "", p.rating ?? 0, p.reviews ?? 0, p.orders ?? 0, p.sales ?? 0, p.commission ?? 0, p.payout ?? 0]));
     }
     mpCsvDownload(filename, rows);
     UI.notify("Report downloaded.", "success");
@@ -1327,6 +1492,32 @@ const AdminPage = (() => {
       state.mp.userDetail = null;
       return render();
     }
+
+    const goto = t.closest("[data-mp-goto]");
+    if (goto) {
+      const tab = goto.dataset.mpGoto;
+      state.editor = null;
+      state.tab = tab;
+      if (isMpTab(tab)) return render();
+      await Promise.all([loadTaxonomy(), loadProducts()]);
+      return render();
+    }
+
+    const ordersPage = t.closest("[data-mp-orders-page]");
+    if (ordersPage) {
+      const page = Number(ordersPage.dataset.mpOrdersPage);
+      if (!Number.isFinite(page) || page < 1) return;
+      state.mp.ordersPage = page;
+      return render();
+    }
+
+    const verify = t.closest("[data-mp-verify]");
+    if (verify) return verifySeller(verify.dataset.mpVerify, "verified");
+    const verifyReject = t.closest("[data-mp-verify-reject]");
+    if (verifyReject) return verifySeller(verifyReject.dataset.mpVerifyReject, "rejected");
+
+    const suspend = t.closest("[data-mp-suspend]");
+    if (suspend) return toggleSuspend(suspend.dataset.mpSuspend, suspend.dataset.mpSuspended === "1");
 
     const approve = t.closest("[data-mp-approve]");
     if (approve) return moderateListing(approve.dataset.mpApprove, "live", "");
@@ -1382,6 +1573,11 @@ const AdminPage = (() => {
     const t = event.target;
     if (t.matches("[data-mp-listing-status]")) {
       state.mp.listingStatus = t.value;
+      render();
+      return true;
+    }
+    if (t.matches("[data-mp-range]")) {
+      state.mp.reportsRange = t.value;
       render();
       return true;
     }

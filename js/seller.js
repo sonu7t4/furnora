@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA Marketplace — Seller frontend (Part D)
+   Furnora Marketplace — Seller frontend (Part D)
    Signup seller choice, account-page onboarding, seller dashboard
    (seller.html) and the promote flow. All money is PKR.
    --------------------------------------------------------------------------
@@ -37,6 +37,8 @@ const SellerShared = (() => {
      unavailable — the backend agent's config is the source of truth). */
   const DEFAULT_CONFIG = {
     commissionRate: 0.07,
+    launchFree: true,
+    launchFreeUntil: null,
     freeSales: 3,
     freeListings: 3,
     freeConversions: 3,
@@ -184,7 +186,7 @@ const SellerShared = (() => {
       if (!fields.city.value.trim()) problems.city = "Enter your city.";
       if (!fields.phone.value.trim()) problems.phone = "Enter a phone number.";
       if (Object.keys(problems).length) {
-        const error = new Error("Please complete your store details to sell on LUMINA.");
+        const error = new Error("Please complete your store details to sell on Furnora.");
         error.status = 422;
         error.fields = problems;
         throw error;
@@ -205,7 +207,7 @@ const SellerShared = (() => {
       } catch (error) {
         /* Account is created; seller setup can be finished from the account page. */
         try {
-          sessionStorage.setItem("lumina-seller-onboard-failed", "1");
+          sessionStorage.setItem("furnora-seller-onboard-failed", "1");
         } catch (e) {
           /* storage unavailable: the account page still shows onboarding */
         }
@@ -243,15 +245,18 @@ const SellerAccount = (() => {
     const plan = me.plan || SellerShared.planById((Auth.user && Auth.user.plan) || "basic");
     const usage = me.usage || {};
     const wallet = me.wallet || {};
-    const freeLeft = usage.freeSalesLeft ?? SellerShared.getConfig().freeSales;
+    const cfg = SellerShared.getConfig();
+    const freeLeft = usage.freeSalesLeft ?? cfg.freeSales;
     body.innerHTML =
       '<dl class="spec-list">' +
       '<div class="spec-row"><dt>Store</dt><dd>' + SellerShared.esc(seller.storeName || (Auth.user && Auth.user.storeName) || "—") + '</dd></div>' +
       '<div class="spec-row"><dt>City</dt><dd>' + SellerShared.esc(seller.city || "Lahore") + '</dd></div>' +
-      '<div class="spec-row"><dt>Plan</dt><dd>' + SellerShared.esc(plan.name || "Basic") + ' — ' + fmtPrice(plan.price || 0) + (plan.price ? " / month" : "") + '</dd></div>' +
+      '<div class="spec-row"><dt>Plan</dt><dd>' + SellerShared.esc(plan.name || "Basic") + ' — ' + (cfg.launchFree ? "Free during launch" : fmtPrice(plan.price || 0) + (plan.price ? " / month" : "")) + '</dd></div>' +
       '<div class="spec-row"><dt>Wallet balance</dt><dd>' + fmtPrice(wallet.balance ?? (Auth.user && Auth.user.walletBalance) ?? 0) + '</dd></div>' +
-      '<div class="spec-row"><dt>Listings used</dt><dd>' + SellerShared.esc(usage.listingsUsed ?? 0) + ' of ' + SellerShared.esc(usage.listingsLimit ?? SellerShared.getConfig().freeListings) + '</dd></div>' +
-      '<div class="spec-row"><dt>Commission-free sales left</dt><dd>' + SellerShared.esc(freeLeft) + ' of ' + SellerShared.esc(SellerShared.getConfig().freeSales) + '</dd></div>' +
+      '<div class="spec-row"><dt>Listings used</dt><dd>' + SellerShared.esc(usage.listingsUsed ?? 0) + ' of ' + SellerShared.esc(usage.listingsLimit ?? cfg.freeListings) + '</dd></div>' +
+      (cfg.launchFree
+        ? '<div class="spec-row"><dt>Commission</dt><dd>0% — free launch period</dd></div>'
+        : '<div class="spec-row"><dt>Commission-free sales left</dt><dd>' + SellerShared.esc(freeLeft) + ' of ' + SellerShared.esc(cfg.freeSales) + '</dd></div>') +
       '</dl>' +
       '<div class="form-actions">' +
       '<a class="btn btn--primary" href="seller.html">Go to seller dashboard</a>' +
@@ -263,8 +268,8 @@ const SellerAccount = (() => {
   function renderOnboarding(body) {
     const failed = (() => {
       try {
-        const flag = sessionStorage.getItem("lumina-seller-onboard-failed") === "1";
-        sessionStorage.removeItem("lumina-seller-onboard-failed");
+        const flag = sessionStorage.getItem("furnora-seller-onboard-failed") === "1";
+        sessionStorage.removeItem("furnora-seller-onboard-failed");
         return flag;
       } catch (e) {
         return false;
@@ -297,7 +302,7 @@ const SellerAccount = (() => {
       /* Step 2 */
       '<div data-onboard-step="2" hidden>' +
       '<div class="form-row"><div class="field"><label class="field__label" for="ob-charge">Flat delivery charge (Lahore)</label><div class="field__control"><input class="input" id="ob-charge" name="deliveryCharge" type="number" min="0" step="50" value="1500" required /></div><p class="caption-text">Example: ' + fmtPrice(1500) + ' in Lahore.</p></div>' +
-      '<div class="field"><label class="field__label" for="ob-days">Delivery time</label><div class="field__control"><input class="input" id="ob-days" name="deliveryDays" type="text" value="2-3 days" required maxlength="30" /></div><p class="caption-text">Most LUMINA orders arrive within 3 days.</p></div></div>' +
+      '<div class="field"><label class="field__label" for="ob-days">Delivery time</label><div class="field__control"><input class="input" id="ob-days" name="deliveryDays" type="text" value="2-3 days" required maxlength="30" /></div><p class="caption-text">Most Furnora orders arrive within 3 days.</p></div></div>' +
       '<p class="caption-text">You deliver the order yourself in Phase 1. Charges for other cities can be higher — set a per-city charge on each listing. Partner delivery is coming soon.</p>' +
       '<div class="form-actions"><button class="btn btn--secondary" type="button" data-onboard-next="1">Back</button><button class="btn btn--primary" type="button" data-onboard-next="3">Continue to payout</button></div>' +
       '</div>' +
@@ -305,7 +310,9 @@ const SellerAccount = (() => {
       '<div data-onboard-step="3" hidden>' +
       '<div class="field"><label class="field__label" for="ob-payout">Payout method</label><div class="field__control"><select class="input" id="ob-payout" name="payoutMethod"><option value="bank">Bank transfer</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option></select></div></div>' +
       '<div class="field"><label class="field__label" for="ob-detail">Account / wallet number</label><div class="field__control"><input class="input" id="ob-detail" name="payoutDetail" type="text" required maxlength="60" /></div><p class="field__error" data-error-for="payoutDetail"></p></div>' +
-      '<p class="section-text">How your wallet works: buyers pay cash on delivery (COD) or online. LUMINA takes 7% commission — your first ' + cfg.freeSales + ' sales are commission-free. <strong>COD commission is deducted from your wallet, so keep it topped up.</strong> Online payments are collected by LUMINA and paid out to you every Monday.</p>' +
+      (cfg.launchFree
+        ? '<p class="section-text">How your wallet works: buyers pay cash on delivery (COD) or online. <strong>During our launch period Furnora charges no commission and no listing fees</strong> — you keep the full sale price. Online payments are collected by Furnora and paid out to you every Monday.</p>'
+        : '<p class="section-text">How your wallet works: buyers pay cash on delivery (COD) or online. Furnora takes ' + Math.round(cfg.commissionRate * 100) + '% commission — your first ' + cfg.freeSales + ' sales are commission-free. <strong>COD commission is deducted from your wallet, so keep it topped up.</strong> Online payments are collected by Furnora and paid out to you every Monday.</p>') +
       '<div class="form-actions"><button class="btn btn--secondary" type="button" data-onboard-next="2">Back</button><button class="btn btn--primary btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Finish setup</span></button></div>' +
       '</div>' +
       '</form>';
@@ -370,7 +377,7 @@ const SellerAccount = (() => {
           payoutDetail: form.elements.payoutDetail.value.trim(),
         });
         if (result && result.user) Auth.setUser(result.user);
-        SellerShared.notify("Your store is ready. Welcome to selling on LUMINA.", "success");
+        SellerShared.notify("Your store is ready. Welcome to selling on Furnora.", "success");
         location.href = "seller.html";
       } catch (error) {
         submit.disabled = false;
@@ -433,6 +440,7 @@ const SellerDashboard = (() => {
     if (order.commission != null) return Number(order.commission) || 0;
     if (order.freeSale) return 0;
     const cfg = SellerShared.getConfig();
+    if (cfg.launchFree) return 0;
     const freeLeft = me && me.usage ? me.usage.freeSalesLeft : cfg.freeSales;
     /* Delivered sales consume the free-sale allowance in order: the first
        `freeLeft` delivered sales are free, later ones are charged 7%. */
@@ -454,15 +462,18 @@ const SellerDashboard = (() => {
     const avgRating = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : "—";
     const sellerRating = me && me.seller && me.seller.rating ? Number(me.seller.rating).toFixed(1) : avgRating;
     const walletBalance = wallet ? wallet.balance : me && me.wallet ? me.wallet.balance : (Auth.user && Auth.user.walletBalance) || 0;
-    const freeLeft = me && me.usage ? me.usage.freeSalesLeft ?? SellerShared.getConfig().freeSales : SellerShared.getConfig().freeSales;
+    const cfg = SellerShared.getConfig();
+    const freeLeft = me && me.usage ? me.usage.freeSalesLeft ?? cfg.freeSales : cfg.freeSales;
 
     root.innerHTML =
       statCard("Total sales", money(totalSales), "Delivered orders, all time") +
       statCard("Orders this month", String(monthOrders), "All statuses") +
-      statCard("Active listings", String(active), "Live on LUMINA now") +
+      statCard("Active listings", String(active), "Live on Furnora now") +
       statCard("Average rating", sellerRating === "—" ? "No ratings yet" : sellerRating + " / 5", "From buyer reviews") +
       statCard("Wallet balance", money(walletBalance), "Payouts every Monday") +
-      statCard("Commission-free sales left", freeLeft + " of " + SellerShared.getConfig().freeSales, "Then 7% commission applies");
+      (cfg.launchFree
+        ? statCard("Commission", "0% — free launch", "No commission or fees during our launch period")
+        : statCard("Commission-free sales left", freeLeft + " of " + cfg.freeSales, "Then " + Math.round(cfg.commissionRate * 100) + "% commission applies"));
   }
 
   function statCard(label, value, hint) {
@@ -734,7 +745,7 @@ const SellerDashboard = (() => {
           '<article class="order-row" data-order="' + SellerShared.esc(order.id) + '">' +
           '<div><h3 class="block-title order-row__title">' + SellerShared.esc(productName) + '</h3>' +
           '<p class="small-meta">Buyer: ' + SellerShared.esc(buyer) + " · " + SellerShared.esc(order.paymentMethod || "COD") + " · " + SellerShared.esc(SellerShared.statusLabel(order.status)) + "</p>" +
-          '<p class="caption-text">Sale price ' + money(total) + " — Commission " + (commission === 0 ? "0% — free sale" : money(commission) + " (7%)") + " = Net payout " + money(net) + "</p>" +
+          '<p class="caption-text">Sale price ' + money(total) + " — Commission " + (commission === 0 ? "0% — free" : money(commission) + " (" + Math.round(SellerShared.getConfig().commissionRate * 100) + "%)") + " = Net payout " + money(net) + "</p>" +
           '<p class="caption-text">' +
           (isCod
             ? "You collected " + money(total) + " cash. Commission " + money(commission) + " deducted from your wallet."

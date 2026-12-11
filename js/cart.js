@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Cart page
+   Furnora — Cart page
    ========================================================================== */
 
 const CartPage = (() => {
@@ -41,10 +41,10 @@ const CartPage = (() => {
     const groups = new Map();
     lines.forEach((line) => {
       const seller = line.product.seller || {};
-      const key = seller.id || "lumina";
+      const key = seller.id || "furnora";
       // Backend charges delivery per line (default Rs. 1,500); group the sum per seller.
       const charge = Number(line.product.deliveryCharge ?? 1500);
-      if (!groups.has(key)) groups.set(key, { name: seller.storeName || "LUMINA", charge: 0 });
+      if (!groups.has(key)) groups.set(key, { name: seller.storeName || "Furnora", charge: 0 });
       groups.get(key).charge += charge;
     });
     return [...groups.values()];

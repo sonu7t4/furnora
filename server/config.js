@@ -1,4 +1,4 @@
-/* LUMINA server — configuration (all values can be overridden by environment variables). */
+/* Furnora server — configuration (all values can be overridden by environment variables). */
 const isProduction = process.env.NODE_ENV === "production";
 
 module.exports = {
@@ -6,11 +6,11 @@ module.exports = {
   port: Number(process.env.PORT) || 5500,
   databaseUrl: process.env.DATABASE_URL || "",
   sessionDays: Number(process.env.SESSION_DAYS) || 30,
-  cookieName: "lumina_sid",
+  cookieName: "furnora_sid",
   maxCartQty: 10,
 
   // Owner account, created on migrate. Defaults exist for local development only; production must set both.
-  adminEmail: (process.env.ADMIN_EMAIL || (isProduction ? "" : "owner@lumina.local")).trim().toLowerCase(),
+  adminEmail: (process.env.ADMIN_EMAIL || (isProduction ? "" : "owner@furnora.local")).trim().toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD || (isProduction ? "" : "Owner-dev-123"),
 
   // Admin uploads (served from /assets/uploads and /assets/models).

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Shared UI components
+   Furnora — Shared UI components
    Header, footer, product cards, modal dialog and added-to-cart feedback.
    ========================================================================== */
 
@@ -18,11 +18,11 @@ const UI = (() => {
   const INFO_PAGES = {
     contact: {
       title: "Contact us",
-      body: "<p>Questions about dimensions, materials, or delivery? Our team is happy to help.</p><p>Email <a class=\"text-link\" href=\"mailto:hello@lumina.example\">hello@lumina.example</a> and we'll reply within one working day.</p>",
+      body: "<p>Questions about dimensions, materials, or delivery? Our team is happy to help.</p><p>Email <a class=\"text-link\" href=\"mailto:hello@furnora.example\">hello@furnora.example</a> and we'll reply within one working day.</p>",
     },
     delivery: {
       title: "Delivery & returns",
-      body: "<p>Most LUMINA orders arrive within 3 days. Available delivery services, charges, and exact timing are shown when you enter your address at checkout.</p><p>Changed your mind? Unused pieces can be returned within 30 days in their original packaging.</p>",
+      body: "<p>Most Furnora orders arrive within 3 days. Available delivery services, charges, and exact timing are shown when you enter your address at checkout.</p><p>Changed your mind? Unused pieces can be returned within 30 days in their original packaging.</p>",
     },
     care: {
       title: "Care guide",
@@ -42,7 +42,7 @@ const UI = (() => {
     },
     credits: {
       title: "3D model credits",
-      body: "<p>Our 3D furniture previews use models from <a class=\"text-link\" href=\"https://polyhaven.com/models\" target=\"_blank\" rel=\"noopener\">Poly Haven</a>, released under the CC0 public-domain licence. Each product page names the artist who made its model.</p><p>The Sora Lounge Chair model is a LUMINA original.</p>",
+      body: "<p>Our 3D furniture previews use models from <a class=\"text-link\" href=\"https://polyhaven.com/models\" target=\"_blank\" rel=\"noopener\">Poly Haven</a>, released under the CC0 public-domain licence. Each product page names the artist who made its model.</p><p>The Sora Lounge Chair model is a Furnora original.</p>",
     },
     checkout: {
       title: "Checkout",
@@ -75,7 +75,7 @@ const UI = (() => {
           <a role="menuitem" href="wishlist.html">${Icons.svg("heart", "icon--sm")} Wishlist</a>
           <a role="menuitem" href="cart.html">${Icons.svg("bag", "icon--sm")} Cart</a>
           <a role="menuitem" href="orders.html">${Icons.svg("package", "icon--sm")} My orders</a>
-          <a role="menuitem" href="add-listing.html">${Icons.svg("plus", "icon--sm")} Sell on LUMINA</a>
+          <a role="menuitem" href="add-listing.html">${Icons.svg("plus", "icon--sm")} Sell on Furnora</a>
           <a role="menuitem" href="seller.html">${Icons.svg("sliders", "icon--sm")} Seller dashboard</a>
           <a role="menuitem" href="pricing.html">${Icons.svg("arrow-up-right", "icon--sm")} Pricing</a>
           <div class="mp-mode-switch" role="group" aria-label="Switch between buyer and seller mode">
@@ -102,7 +102,7 @@ const UI = (() => {
         <button class="icon-btn site-header__menu" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false" data-menu-open>
           ${Icons.svg("menu", "icon--lg")}
         </button>
-        <a class="wordmark" href="index.html" aria-label="LUMINA home">LUMINA</a>
+        <a class="wordmark" href="index.html" aria-label="Furnora home">Furnora</a>
         <nav class="main-nav" aria-label="Primary"><ul class="main-nav__list">${links}</ul></nav>
         <div class="header-actions">
           <button class="icon-btn" type="button" aria-label="Search" aria-expanded="false" aria-controls="search-panel" data-search-open>${Icons.svg("search")}</button>
@@ -134,14 +134,14 @@ const UI = (() => {
       <div class="drawer__backdrop" data-menu-close></div>
       <nav class="drawer__panel" aria-label="Mobile">
         <div class="drawer__head">
-          <span class="wordmark wordmark--sm">LUMINA</span>
+          <span class="wordmark wordmark--sm">Furnora</span>
           <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>${Icons.svg("x", "icon--lg")}</button>
         </div>
         <ul class="drawer__list">${links.replaceAll("main-nav__link", "drawer__link")}</ul>
         <div class="drawer__foot">
           <a class="drawer__secondary" href="wishlist.html">${Icons.svg("heart")} Wishlist</a>
           <a class="drawer__secondary" href="cart.html">${Icons.svg("bag")} Cart</a>
-          <a class="drawer__secondary" href="add-listing.html">${Icons.svg("plus")} Sell on LUMINA</a>
+          <a class="drawer__secondary" href="add-listing.html">${Icons.svg("plus")} Sell on Furnora</a>
           <a class="drawer__secondary" href="orders.html">${Icons.svg("package")} My orders</a>
           <a class="drawer__secondary" href="chat.html">${Icons.svg("message")} Chat</a>
           ${
@@ -166,7 +166,7 @@ const UI = (() => {
       <div class="container">
         <div class="site-footer__content">
           <div class="site-footer__brand">
-            <a class="wordmark wordmark--footer" href="index.html">LUMINA</a>
+            <a class="wordmark wordmark--footer" href="index.html">Furnora</a>
             <p class="site-footer__text">Thoughtful furniture. Meaningful spaces. Contemporary pieces for the way you live.</p>
             <ul class="social-links">
               <li><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">${Icons.svg("instagram", "icon--sm")}</a></li>
@@ -194,14 +194,14 @@ const UI = (() => {
                 <li><a class="footer-link" href="index.html#about">Our story</a></li>
                 <li><a class="footer-link" href="index.html#materials">Our materials</a></li>
                 <li><a class="footer-link" href="index.html#ar-experience">Design approach</a></li>
-                <li><a class="footer-link" href="add-listing.html">Sell on LUMINA</a></li>
+                <li><a class="footer-link" href="add-listing.html">Sell on Furnora</a></li>
                 <li><a class="footer-link" href="pricing.html">Pricing</a></li>
               </ul>
             </div>
           </div>
         </div>
         <div class="site-footer__legal">
-          <p>© 2026 LUMINA. All rights reserved.</p>
+          <p>© 2026 Furnora. All rights reserved.</p>
           <ul class="site-footer__policies">
             <li><button class="footer-link" type="button" data-info="privacy">Privacy policy</button></li>
             <li><button class="footer-link" type="button" data-info="terms">Terms of use</button></li>
@@ -418,7 +418,7 @@ const UI = (() => {
   /** Queue a message to show on the next page (used across sign-in / sign-out redirects). */
   function queueFlash(message, type = "info") {
     try {
-      sessionStorage.setItem("lumina-flash", JSON.stringify({ message, type }));
+      sessionStorage.setItem("furnora-flash", JSON.stringify({ message, type }));
     } catch (error) {
       /* ignore */
     }
@@ -426,9 +426,9 @@ const UI = (() => {
 
   function showQueuedFlash() {
     try {
-      const raw = sessionStorage.getItem("lumina-flash");
+      const raw = sessionStorage.getItem("furnora-flash");
       if (!raw) return;
-      sessionStorage.removeItem("lumina-flash");
+      sessionStorage.removeItem("furnora-flash");
       const { message, type } = JSON.parse(raw);
       notify(message, type);
     } catch (error) {

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Page layouts
+   Furnora — Page layouts
    Home · Shop · Product details · Cart · Wishlist · 3D & AR viewer
    ========================================================================== */
 
@@ -1189,6 +1189,88 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Buyer / seller role chooser */
+.auth__role {
+  margin-block: var(--space-6);
+}
+
+.auth__role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.auth__role-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  text-align: left;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth__role-card:hover,
+.auth__role-card:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.auth__role-card.is-active {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.auth__role-title {
+  font-weight: 600;
+}
+
+.auth__role-desc {
+  font-size: var(--fs-13);
+  color: var(--color-text-secondary);
+}
+
+.auth__role-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block: var(--space-4);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.auth__role-tabs-label {
+  font-size: var(--fs-12);
+  color: var(--color-text-secondary);
+  margin-inline: var(--space-2);
+}
+
+.auth__role-tab {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-13);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.auth__role-tab.is-active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+@media (max-width: 520px) {
+  .auth__role-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------------------------------------------------------------------------

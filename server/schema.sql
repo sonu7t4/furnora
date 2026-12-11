@@ -1,4 +1,4 @@
--- LUMINA schema. Idempotent: safe to run on every start.
+-- Furnora schema. Idempotent: safe to run on every start.
 
 CREATE TABLE IF NOT EXISTS users (
   id            BIGSERIAL PRIMARY KEY,
@@ -272,3 +272,82 @@ INSERT INTO platform_settings (key, value) VALUES
   ('boosted_price', '1500'),
   ('featured_price', '3000')
 ON CONFLICT (key) DO NOTHING;
+-- Launch period: no fees/commission are charged until this date. Seeded once to 3 months out;
+-- admins can edit it in Commission & plans. Set to a past date to re-enable charges immediately.
+INSERT INTO platform_settings (key, value)
+  VALUES ('launch_free_until', to_char(now() + interval '3 months', 'YYYY-MM-DD'))
+ON CONFLICT (key) DO NOTHING;
+
+-- ---- Extension: buyer/seller registration, verification, subscription tracking, orders/audit ----
+
+-- Account / seller profile
+ALTER TABLE users ADD COLUMN IF NOT EXISTS account_type TEXT NOT NULL DEFAULT 'buyer' CHECK (account_type IN ('buyer', 'seller'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS cnic TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS residential_address TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS seller_type TEXT CHECK (seller_type IN ('individual', 'business'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS business_name TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS business_address TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS business_phone TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS representative_name TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS seller_verification_status TEXT NOT NULL DEFAULT 'pending'
+  CHECK (seller_verification_status IN ('pending', 'verified', 'rejected'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS seller_verification_note TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS seller_verified_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS seller_verified_by BIGINT REFERENCES users(id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS suspension_reason TEXT;
+
+-- Backfill account_type for existing sellers/customers.
+UPDATE users SET account_type = 'seller' WHERE is_seller = true AND account_type = 'buyer';
+-- Existing sellers were already active in the old flow; mark them verified.
+UPDATE users SET seller_verification_status = 'verified', verified_seller = true
+  WHERE is_seller = true AND seller_verification_status = 'pending' AND created_at < now() - interval '1 minute';
+
+-- Subscription / conversion period tracking
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_started_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_status TEXT NOT NULL DEFAULT 'active' CHECK (plan_status IN ('active', 'expired', 'cancelled'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS conversions_period_start DATE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS conversions_used_period INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS purchased_conversions INTEGER NOT NULL DEFAULT 0;
+
+-- Order workflow expansion (keep legacy values; add new ones)
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check;
+ALTER TABLE orders ADD CONSTRAINT orders_status_check CHECK (status IN ('placed', 'confirmed', 'processing', 'dispatched', 'out_for_delivery', 'delivered', 'review_requested', 'cancelled'));
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled_by BIGINT REFERENCES users(id);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancel_reason TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'pending';
+
+CREATE TABLE IF NOT EXISTS order_status_history (
+  id          BIGSERIAL PRIMARY KEY,
+  order_id    BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  old_status  TEXT,
+  new_status  TEXT NOT NULL,
+  changed_by  BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  actor_role  TEXT NOT NULL DEFAULT 'system',
+  note        TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS order_status_history_order_idx ON order_status_history (order_id, created_at, id);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id          BIGSERIAL PRIMARY KEY,
+  actor_id    BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  actor_role  TEXT,
+  action      TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id   TEXT,
+  details     JSONB NOT NULL DEFAULT '{}',
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS audit_logs_created_idx ON audit_logs (created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS audit_logs_entity_idx ON audit_logs (entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS audit_logs_actor_idx ON audit_logs (actor_id);
+
+-- Conversion job metadata for credit accounting (do not deduct on failure)
+ALTER TABLE model_jobs ADD COLUMN IF NOT EXISTS charged_pkr INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE model_jobs ADD COLUMN IF NOT EXISTS credit_deducted BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE model_jobs ADD COLUMN IF NOT EXISTS credit_source TEXT; -- monthly|purchased|unlimited|free_demo
+

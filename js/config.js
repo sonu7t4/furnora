@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Shared configuration, catalogue cache and lookup helpers
+   Furnora — Shared configuration, catalogue cache and lookup helpers
    --------------------------------------------------------------------------
    The product catalogue now lives in PostgreSQL (see server/data/catalog.js
    for the seed data) and is loaded through the JSON API. This file holds the

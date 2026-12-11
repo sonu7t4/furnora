@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Navigation
+   Furnora — Navigation
    Mobile drawer, header search panel and keyboard handling.
    ========================================================================== */
 

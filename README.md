@@ -1,4 +1,4 @@
-# LUMINA — furniture store with 3D & AR
+# Furnora — furniture store with 3D & AR
 
 Vanilla HTML / CSS / JavaScript storefront, an Express JSON API and PostgreSQL.
 Customers browse a 47-piece catalogue, preview pieces in 3D and AR, and keep a cart and wishlist on their own account.
@@ -56,7 +56,7 @@ assets/  images · models (GLB)
 
 * **Stock** is a real column (`products.stock_qty`, seeded from `stock` in `server/data/catalog.js`). The API exposes `stockQty` plus a derived `stock`: `out_of_stock` (0), `low_stock` (1–5), `in_stock`. The dev server only seeds an empty database, so on an existing `.pgdata` run `npm run seed` once to apply stock values (the migration adds the column on start).
 * **Notify me** is offered only on out-of-stock pieces. `POST /api/notify { productId }` requires a session, takes the email from the account (never from the body), is rate-limited, returns 409 for pieces that are in stock, and ignores duplicates. Requests are stored in `notify_requests`; sending the email is not implemented.
-* **LUMINA Concierge** (`js/chatbot.js`, `css/chatbot.css`) is a rule-based help widget: keyword intents, quick replies and real links, no AI or external service. Stock answers and the notify action use the same data and `Notify` helper (`js/notify.js`) as the product page. Its transcript lives in `sessionStorage` only.
+* **Furnora Concierge** (`js/chatbot.js`, `css/chatbot.css`) is a rule-based help widget: keyword intents, quick replies and real links, no AI or external service. Stock answers and the notify action use the same data and `Notify` helper (`js/notify.js`) as the product page. Its transcript lives in `sessionStorage` only.
 * Delivery copy says most orders arrive within 3 days; checkout itself is still not connected.
 
 ## Admin panel (owner)
@@ -67,7 +67,7 @@ Sign in at http://localhost:5500/login.html with the owner account, then open **
 
 | Variable | Purpose | Local-dev default |
 | --- | --- | --- |
-| `ADMIN_EMAIL` | owner's email | `owner@lumina.local` |
+| `ADMIN_EMAIL` | owner's email | `owner@furnora.local` |
 | `ADMIN_PASSWORD` | owner's password (8+ chars, a letter and a number) | `Owner-dev-123` |
 
 The defaults apply only outside production. With `NODE_ENV=production` both variables must be set, otherwise no owner is created. If a user with `ADMIN_EMAIL` already exists it is promoted to admin and its password is left unchanged, so change a password through the database rather than by editing the variable.
@@ -105,4 +105,4 @@ Deleting a product also removes its cart, wishlist and notify-me rows (`ON DELET
 
 **Where to plug in a 3D provider.** `server/model3d.js` has a `PROVIDERS` map; each provider is `{ label, defaultBase, start({ base, key, dataUri }) -> externalId, poll({ base, key, id }) -> { state: "running"|"succeeded"|"failed", progress, glbUrl, error } }`. Only `meshy` is included, written against Meshy's public image-to-3D API but **not tested against the live service**; its request/response mapping was exercised against a local stand-in. Add another entry and set `MODEL3D_PROVIDER` to its key. Jobs cannot be cancelled once submitted; a failed job can be retried from the activity list.
 
-**Run it.** `npm run dev` starts the embedded database and creates the owner. To apply catalogue-file changes to an existing dev database run `npm run seed` with `DATABASE_URL` set (for the embedded one: `postgres://lumina:lumina-dev@localhost:54329/lumina` while `npm run dev` is running). There is no lint or typecheck script in this project.
+**Run it.** `npm run dev` starts the embedded database and creates the owner. To apply catalogue-file changes to an existing dev database run `npm run seed` with `DATABASE_URL` set (for the embedded one: `postgres://furnora:furnora-dev@localhost:54329/furnora` while `npm run dev` is running). There is no lint or typecheck script in this project.

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — App bootstrap
+   Furnora — App bootstrap
    Loads the session + catalogue metadata, renders shared chrome, wires global
    (delegated) interactions and starts the script for the current page, chosen
    by <body data-page="...">.

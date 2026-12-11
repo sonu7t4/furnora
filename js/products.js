@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Product listings & product details
+   Furnora — Product listings & product details
    Home featured grid, Shop catalogue (search / filter / sort via the API),
    Product details page and the full-screen 3D & AR viewer page.
    ========================================================================== */
@@ -380,7 +380,7 @@ const Products = (() => {
     const model = getProductModel(product);
     const state = { qty: 1, finish: product.finishes[0], viewer: null };
 
-    document.title = `${product.name} — LUMINA`;
+    document.title = `${product.name} — Furnora`;
     const fill = (name, value) => page.querySelectorAll(`[data-field="${name}"]`).forEach((el) => (el.textContent = value));
     fill("name", product.name);
     fill("eyebrow", `${room ? room.label : ""} / ${category ? category.label : product.type}`);
@@ -610,7 +610,7 @@ const Products = (() => {
       banner.innerHTML = `<p class="section-text">We couldn't find that store. <a class="text-link" href="shop.html">Browse the collection</a>.</p>`;
       return;
     }
-    document.title = `${seller.storeName || "Store"} — LUMINA`;
+    document.title = `${seller.storeName || "Store"} — Furnora`;
     const rating = seller.rating != null ? Number(seller.rating).toFixed(1) : "—";
     banner.innerHTML = `
       <p class="eyebrow">Seller storefront</p>
@@ -670,7 +670,7 @@ const Products = (() => {
     const model = getProductModel(product);
     let viewer = null;
 
-    document.title = `${product.name} in 3D — LUMINA`;
+    document.title = `${product.name} in 3D — Furnora`;
     const fill = (name, value) => page.querySelectorAll(`[data-field="${name}"]`).forEach((el) => (el.textContent = value));
     fill("name", product.name);
     fill("short-name", product.shortName);

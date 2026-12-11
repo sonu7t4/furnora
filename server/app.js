@@ -50,7 +50,7 @@ function createApp() {
       // The admin page itself is owner-only, not just its API.
       await new Promise((resolve, reject) => loadUser(req, res, (error) => (error ? reject(error) : resolve())));
       if (!req.user) return res.redirect("/login.html?next=admin.html&reason=page");
-      if (req.user.role !== "admin") return res.status(403).type("html").send("<!doctype html><title>Not allowed</title><p>This area is for the store owner. <a href=\"/\">Back to LUMINA</a></p>");
+      if (req.user.role !== "admin") return res.status(403).type("html").send("<!doctype html><title>Not allowed</title><p>This area is for the store owner. <a href=\"/\">Back to Furnora</a></p>");
     }
     sendPage(page, res);
   });

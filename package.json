@@ -1,7 +1,7 @@
 {
-  "name": "lumina-furniture-store",
+  "name": "furnora-furniture-store",
   "version": "1.0.0",
-  "description": "LUMINA furniture store: vanilla JS storefront with 3D/AR viewer, Express API and PostgreSQL.",
+  "description": "Furnora furniture store: vanilla JS storefront with 3D/AR viewer, Express API and PostgreSQL.",
   "main": "server/index.js",
   "scripts": {
     "dev": "node server/dev.js",

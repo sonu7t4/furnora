@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Login / sign-up pages and the account page
+   Furnora — Login / sign-up pages and the account page
    Client-side validation mirrors the server rules (server/http.js); the server
    remains the source of truth and its field errors are shown inline.
    ========================================================================== */
@@ -20,6 +20,18 @@ const AuthPages = (() => {
     email: (v) => (!EMAIL_RE.test(v.trim()) ? "Enter a valid email address." : ""),
     passwordNew: (v) => (v.length < 8 ? "Use at least 8 characters." : !/[A-Za-z]/.test(v) || !/\d/.test(v) ? "Include at least one letter and one number." : ""),
     passwordCurrent: (v) => (!v ? "Enter your password." : ""),
+    passwordConfirm: (v, form) => (!v ? "Confirm your password." : (form && v !== form.elements.password.value) ? "Passwords do not match." : ""),
+    cnic: (v) => {
+      const raw = String(v||"").trim();
+      if (!raw) return "CNIC is required.";
+      return /^\d{5}-?\d{7}-?\d$/.test(raw) ? "" : "Enter a valid CNIC (e.g. 35201-1234567-1).";
+    },
+    residentialAddress: (v) => (String(v||"").trim().length < 5 ? "Residential address is required." : ""),
+    sellerType: (v) => (["individual","business"].includes(v) ? "" : "Choose a seller type."),
+    businessName: (v) => (String(v||"").trim().length < 2 ? "Business/shop name is required." : ""),
+    businessAddress: (v) => (String(v||"").trim().length < 5 ? "Business address is required." : ""),
+    businessPhone: (v) => RULES.phone(v) || (!String(v||"").trim() ? "Business phone number is required." : ""),
+    representativeName: (v) => (String(v||"").trim().length < 2 ? "Representative name is required." : ""),
     // Optional profile fields: empty is fine, anything entered must be valid (mirrors validateProfile in server/http.js).
     phone: (v) => {
       v = v.trim();
@@ -46,6 +58,15 @@ const AuthPages = (() => {
       if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age -= 1;
       return age < 13 ? "You must be at least 13 years old." : age > 120 ? "Enter a realistic date of birth." : "";
     },
+    // Required variants used on the sign-up form (the base rules above stay optional for profile editing).
+    phoneRequired: (v) => (!String(v || "").trim() ? "Enter your phone number." : RULES.phone(v)),
+    streetRequired: (v) => (String(v || "").trim().length < 5 ? "Enter your street address." : RULES.addressStreet(v)),
+    cityRequired: (v) => (!String(v || "").trim() ? "Enter your city." : RULES.addressCity(v)),
+    postalRequired: (v) => (!String(v || "").trim() ? "Enter your postal code." : RULES.addressPostal(v)),
+    residencyRequired: (v) => (!String(v || "").trim() ? "Enter your country of residence." : RULES.residency(v)),
+    storeName: (v) => (String(v || "").trim().length < 2 ? "Enter your store name." : ""),
+    storeCity: (v) => (!String(v || "").trim() ? "Enter your store city." : ""),
+    storePhone: (v) => (!String(v || "").trim() ? "Enter your store phone number." : RULES.phone(v)),
   };
   const OPTIONAL = ["phone", "addressStreet", "addressCity", "addressPostal", "residency", "dateOfBirth"];
 
@@ -86,17 +107,81 @@ const AuthPages = (() => {
   function init(mode) {
     const form = document.querySelector("[data-auth-form]");
     const params = new URLSearchParams(location.search);
-    const next = Auth.safeNext(params.get("next"));
+    const rawNext = params.get("next");
+    const next = Auth.safeNext(rawNext);
     const submit = form.querySelector('[type="submit"]');
-    submit.dataset.idleLabel = submit.querySelector("[data-label]").textContent;
+    const submitLabel = submit.querySelector("[data-label]");
 
-    // Keep the destination when switching between sign in and sign up.
-    document.querySelectorAll("[data-auth-switch]").forEach((link) => {
-      const q = new URLSearchParams();
-      if (params.get("next")) q.set("next", params.get("next"));
-      if (params.get("reason")) q.set("reason", params.get("reason"));
-      link.href = `${link.getAttribute("href").split("?")[0]}${q.size ? "?" + q : ""}`;
+    const chooser = document.querySelector("[data-role-choose]");
+    const roleBar = document.querySelector("[data-role-bar]");
+    const titleEl = document.querySelector("[data-auth-title]");
+    const eyebrowEl = document.querySelector("[data-auth-eyebrow]");
+    const subEl = document.querySelector("[data-auth-sub]");
+    const sellerOnly = Array.from(document.querySelectorAll("[data-seller-only]"));
+    let role = ["buyer", "seller"].includes(params.get("role")) ? params.get("role") : "";
+
+    const COPY = {
+      signup: {
+        buyer: { eyebrow: "Join Furnora", title: "Create your buyer account.", sub: "Save pieces you love, keep your cart safe and check out faster.", submit: "Create buyer account" },
+        seller: { eyebrow: "Sell on Furnora", title: "Create your seller account.", sub: "Open your store, list furniture and reach buyers across Pakistan.", submit: "Create seller account" },
+      },
+      login: {
+        buyer: { eyebrow: "Welcome back", title: "Buyer sign in.", sub: "Your cart and wishlist are waiting where you left them.", submit: "Sign in" },
+        seller: { eyebrow: "Seller access", title: "Seller sign in.", sub: "Sign in to manage your store, listings and orders.", submit: "Sign in to dashboard" },
+      },
+    };
+
+    // Keep the destination and chosen role when switching between sign in and sign up.
+    function syncSwitchLinks() {
+      document.querySelectorAll("[data-auth-switch]").forEach((link) => {
+        const q = new URLSearchParams();
+        if (rawNext) q.set("next", rawNext);
+        if (params.get("reason")) q.set("reason", params.get("reason"));
+        if (role) q.set("role", role);
+        link.href = `${link.getAttribute("href").split("?")[0]}${q.size ? "?" + q : ""}`;
+      });
+    }
+
+    function applyRole(nextRole, updateUrl) {
+      if (nextRole !== "buyer" && nextRole !== "seller") return;
+      role = nextRole;
+      if (chooser) chooser.hidden = true;
+      if (roleBar) roleBar.hidden = false;
+      form.hidden = false;
+      document.querySelectorAll("[data-choose-role]").forEach((el) => {
+        const active = el.dataset.chooseRole === role;
+        el.classList.toggle("is-active", active);
+        el.setAttribute("aria-pressed", String(active));
+      });
+      sellerOnly.forEach((el) => (el.hidden = role !== "seller"));
+      const copy = (COPY[mode] || COPY.signup)[role] || {};
+      if (eyebrowEl && copy.eyebrow) eyebrowEl.textContent = copy.eyebrow;
+      if (titleEl && copy.title) titleEl.textContent = copy.title;
+      if (subEl && copy.sub) subEl.textContent = copy.sub;
+      if (submitLabel && copy.submit) submitLabel.textContent = copy.submit;
+      if (copy.submit) submit.dataset.idleLabel = copy.submit;
+      if (role !== "seller") ["storeName", "storeCity", "storePhone"].forEach((name) => setFieldError(form, name, ""));
+      syncSwitchLinks();
+      if (updateUrl) {
+        const q = new URLSearchParams(location.search);
+        q.set("role", role);
+        history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
+      }
+    }
+
+    document.querySelectorAll("[data-choose-role]").forEach((btn) => {
+      btn.addEventListener("click", () => applyRole(btn.dataset.chooseRole, true));
     });
+
+    if (role) {
+      applyRole(role, false);
+    } else if (chooser) {
+      form.hidden = true;
+      roleBar.hidden = true;
+      syncSwitchLinks();
+    } else {
+      applyRole("buyer", false);
+    }
 
     const reason = REASONS[params.get("reason")] || "";
     const note = document.querySelector("[data-auth-reason]");
@@ -111,7 +196,15 @@ const AuthPages = (() => {
       password: mode === "signup" ? RULES.passwordNew : RULES.passwordCurrent,
     };
     if (mode === "signup") {
-      OPTIONAL.forEach((name) => (rules[name] = RULES[name]));
+      rules.phone = RULES.phoneRequired;
+      rules.addressStreet = RULES.streetRequired;
+      rules.addressCity = RULES.cityRequired;
+      rules.addressPostal = RULES.postalRequired;
+      rules.residency = RULES.residencyRequired;
+      rules.dateOfBirth = RULES.dateOfBirth;
+      rules.storeName = (v) => (role === "seller" ? RULES.storeName(v) : "");
+      rules.storeCity = (v) => (role === "seller" ? RULES.storeCity(v) : "");
+      rules.storePhone = (v) => (role === "seller" ? RULES.storePhone(v) : "");
       limitDobInput(form.elements.dateOfBirth);
     }
 
@@ -119,8 +212,10 @@ const AuthPages = (() => {
     Object.keys(rules).forEach((name) => {
       const input = form.elements[name];
       if (!input) return;
-      input.addEventListener("blur", () => input.value && setFieldError(form, name, rules[name](input.value)));
-      input.addEventListener("input", () => form.querySelector(`[data-error-for="${name}"]`).textContent && setFieldError(form, name, rules[name](input.value)));
+      const run = () => rules[name](input.value, form);
+      input.addEventListener("blur", () => input.value && setFieldError(form, name, run()));
+      input.addEventListener("input", () => form.querySelector(`[data-error-for="${name}"]`).textContent && setFieldError(form, name, run()));
+      input.addEventListener("change", () => form.querySelector(`[data-error-for="${name}"]`) && setFieldError(form, name, run()));
     });
 
     form.querySelectorAll("[data-toggle-password]").forEach((button) =>
@@ -154,12 +249,35 @@ const AuthPages = (() => {
       try {
         const user =
           mode === "signup"
-            ? await Auth.register(form.elements.name.value, form.elements.email.value, form.elements.password.value, optionalValues(form))
+            ? await Auth.register(form.elements.name.value, form.elements.email.value, form.elements.password.value, { ...optionalValues(form), accountType: "buyer" })
             : await Auth.login(form.elements.email.value, form.elements.password.value);
-        UI.queueFlash(mode === "signup" ? `Welcome to LUMINA, ${user.name.split(" ")[0]}.` : `Welcome back, ${user.name.split(" ")[0]}.`, "success");
+
+        // A seller is a buyer account with a store; upgrade the new account right after sign-up.
+        if (mode === "signup" && role === "seller") {
+          try {
+            const result = await Api.post("/marketplace/seller/onboard", {
+              storeName: form.elements.storeName.value.trim(),
+              city: form.elements.storeCity.value.trim() || "Lahore",
+              phone: form.elements.storePhone.value.trim(),
+              whatsapp: (form.elements.storeWhatsapp && form.elements.storeWhatsapp.value.trim()) || form.elements.storePhone.value.trim(),
+            });
+            if (result && result.user) Auth.setUser(result.user);
+          } catch (error) {
+            try {
+              sessionStorage.setItem("furnora-seller-onboard-failed", "1");
+            } catch (e) {
+              /* storage unavailable: the account page still shows seller onboarding */
+            }
+          }
+        }
+
+        UI.queueFlash(mode === "signup" ? `Welcome to Furnora, ${user.name.split(" ")[0]}.` : `Welcome back, ${user.name.split(" ")[0]}.`, "success");
         await Store.init();
         await Store.replay(Auth.takePending());
-        location.href = next;
+        const signedIn = Auth.user || user;
+        let destination = next;
+        if (!rawNext && role === "seller") destination = signedIn && signedIn.isSeller ? "seller.html" : "account.html";
+        location.href = destination;
       } catch (error) {
         setBusy(submit, false);
         Object.entries(error.fields || {}).forEach(([name, message]) => setFieldError(form, name, message));

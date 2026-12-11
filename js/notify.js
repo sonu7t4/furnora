@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — "Notify me when it's back"
+   Furnora — "Notify me when it's back"
    Shared by the product page and the Concierge so both behave identically.
    The server takes the email from the session, never from this request.
    ========================================================================== */

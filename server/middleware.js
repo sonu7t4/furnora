@@ -23,6 +23,7 @@ async function loadUser(req, res, next) {
 
 function requireAuth(req, res, next) {
   if (!req.user) return next(new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue."));
+  if (req.user.suspended_at) return next(new ApiError(403, "ACCOUNT_SUSPENDED", "This account is suspended. Please contact support."));
   next();
 }
 

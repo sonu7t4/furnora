@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA Marketplace — Add listing wizard (add-listing.html)
+   Furnora Marketplace — Add listing wizard (add-listing.html)
    5 steps: Photos → Details → Price & delivery → 3D model → Review & publish.
    All money is PKR (fmtPrice from js/seller.js, with a local fallback).
    The marketplace backend is assumed; every call fails gracefully.

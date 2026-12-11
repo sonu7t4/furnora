@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Icon sprite
+   Furnora — Icon sprite
    Line icons (Lucide, ISC licence) matching the Figma icon set.
    The sprite is injected once; markup references icons with:
      <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>

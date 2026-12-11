@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Catalogue seed data (loaded into PostgreSQL by server/seed.js)
+   Furnora — Catalogue seed data (loaded into PostgreSQL by server/seed.js)
 
    PRICES ARE IN PKR: converted from the original dollar catalogue at
    Rs 75 per dollar and rounded to the nearest Rs 500 (an exact halfway
@@ -94,7 +94,7 @@ function piece(key, author, p) {
   };
 }
 
-/* ---- Original LUMINA collection ---- */
+/* ---- Original Furnora collection ---- */
 const original = [
   {
     id: "sora-lounge-chair", name: "Sora Lounge Chair", shortName: "Sora", room: "living-room", category: "chairs", type: "Seating",

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — Scroll reveal
+   Furnora — Scroll reveal
    Fades [data-reveal] elements in as they enter the viewport. Elements added
    later (product grids rendered from the API) are picked up automatically.
    Without JavaScript, or with reduced motion, everything is simply visible.

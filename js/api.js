@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LUMINA — API client
+   Furnora — API client
    Thin fetch wrapper for the JSON API. Sends the session cookie, parses
    errors into ApiError(status, code, message, fields).
    ========================================================================== */
