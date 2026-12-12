@@ -43,17 +43,36 @@ function createApp() {
     res.set("Cache-Control", "no-cache");
     res.sendFile(path.join(ROOT, `${page}.html`));
   };
-  app.get(["/", "/:page.html"], async (req, res, next) => {
-    const page = req.params.page || "index";
-    if (!pages.has(page)) return next();
-    if (page === "admin") {
-      // The admin page itself is owner-only, not just its API.
-      await new Promise((resolve, reject) => loadUser(req, res, (error) => (error ? reject(error) : resolve())));
-      if (!req.user) return res.redirect("/login.html?next=admin.html&reason=page");
-      if (req.user.role !== "admin") return res.status(403).type("html").send("<!doctype html><title>Not allowed</title><p>This area is for the store owner. <a href=\"/\">Back to Furnora</a></p>");
-    }
-    sendPage(page, res);
+  // Backend root: API status only
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Furnora API is running",
+    status: "OK"
   });
+});
+
+// Frontend pages (kept for existing page routes)
+app.get("/:page.html", async (req, res, next) => {
+  const page = req.params.page;
+  if (!pages.has(page)) return next();
+
+  if (page === "admin") {
+    // The admin page itself is owner-only, not just its API.
+    await new Promise((resolve, reject) =>
+      loadUser(req, res, (error) => (error ? reject(error) : resolve()))
+    );
+
+    if (!req.user)
+      return res.redirect("/login.html?next=admin.html&reason=page");
+
+    if (req.user.role !== "admin")
+      return res.status(403).type("html").send(
+        "<!doctype html><title>Not allowed</title><p>This area is for the store owner. <a href=\"/\">Back to Furnora</a></p>"
+      );
+  }
+
+  sendPage(page, res);
+});
 
   app.use((req, res) => {
     if (req.accepts("html")) res.status(404).sendFile(path.join(ROOT, "index.html"));
