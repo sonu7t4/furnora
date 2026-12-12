@@ -5,3 +5,8 @@ assets/uploads/*
 !assets/uploads/.gitkeep
 # GLB files uploaded or generated in the admin panel are named <name>-<8 hex>.glb (catalogue models are tracked)
 assets/models/*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].glb
+
+# Local PostgreSQL data and backups
+.pgdata*/
+*.backup
+*.dump
