@@ -34,19 +34,43 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-/** Reject cross-site state-changing requests (defence in depth on top of SameSite=Lax). */
+/** Allow trusted frontend origins for state-changing requests. */
 function sameOriginWrites(req, res, next) {
-  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
-  const origin = req.headers.origin;
-  if (origin) {
-    let host;
-    try {
-      host = new URL(origin).host;
-    } catch {
-      return next(new ApiError(403, "BAD_ORIGIN", "Cross-site request blocked."));
-    }
-    if (host !== req.headers.host) return next(new ApiError(403, "BAD_ORIGIN", "Cross-site request blocked."));
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    return next();
   }
+
+  const origin = req.headers.origin;
+
+  // Requests without an Origin header retain the existing behaviour.
+  if (!origin) {
+    return next();
+  }
+
+  let requestOrigin;
+
+  try {
+    requestOrigin = new URL(origin).origin;
+  } catch {
+    return next(
+      new ApiError(403, "BAD_ORIGIN", "Cross-site request blocked.")
+    );
+  }
+
+  const allowedOrigins = config.frontendOrigins || [];
+
+  // Allow the actual same-origin host, including local development.
+  const isSameOrigin = new URL(origin).host === req.headers.host;
+
+  // Also allow the configured Vercel frontend when using its API proxy.
+  const isTrustedFrontend = allowedOrigins.includes(requestOrigin);
+
+  if (!isSameOrigin && !isTrustedFrontend) {
+    return next(
+      new ApiError(403, "BAD_ORIGIN", "Cross-site request blocked.")
+    );
+  }
+
   next();
 }
 

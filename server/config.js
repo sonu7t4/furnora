@@ -9,6 +9,12 @@ module.exports = {
   cookieName: "furnora_sid",
   maxCartQty: 10,
 
+  // Trusted browser origins for state-changing requests (comma-separated, e.g. the Vercel frontend).
+  frontendOrigins: (process.env.FRONTEND_ORIGINS || "")
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean),
+
   // Owner account, created on migrate. Defaults exist for local development only; production must set both.
   adminEmail: (process.env.ADMIN_EMAIL || (isProduction ? "" : "owner@furnora.local")).trim().toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD || (isProduction ? "" : "Owner-dev-123"),
