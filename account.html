@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your account — Furnora</title>
+    <meta name="description" content="Review the pieces in your Furnora cart." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <style>
+      /* Seller onboarding (Part D) — page-local, using the existing tokens. */
+      .seller-section { margin-top: var(--space-8); }
+      .seller-steps { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+      .seller-steps__step { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-13); color: var(--color-text-secondary); }
+      .seller-steps__num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--fs-12); }
+      .seller-steps__step.is-active { color: var(--color-text); font-weight: var(--fw-semibold); }
+      .seller-steps__step.is-active .seller-steps__num { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-dark); }
+      .seller-steps__step.is-done .seller-steps__num { background: var(--color-secondary); border-color: var(--color-secondary); color: var(--color-on-dark); }
+      .seller-progress { height: 4px; background: var(--color-surface-muted); margin-bottom: var(--space-6); }
+      .seller-progress__fill { display: block; height: 100%; background: var(--color-primary); transition: width var(--transition-base); }
+      .meter { margin-bottom: var(--space-4); }
+      .meter__row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-14); margin-bottom: var(--space-2); }
+      .meter__track { height: 8px; background: var(--color-surface-muted); }
+      .meter__fill { display: block; height: 100%; background: var(--color-secondary); }
+    </style>
+  </head>
+  <body data-page="account">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section account" data-account-page>
+      <header class="page-header">
+        <p class="eyebrow">Your account</p>
+        <h1 class="page-title">Hello, <span data-field="first-name"></span>.</h1>
+      </header>
+      <div class="account__grid">
+        <section class="account__card profile" aria-labelledby="profile-title">
+          <span class="profile__avatar" aria-hidden="true" data-field="initial"></span>
+          <h2 class="block-title" id="profile-title" data-field="name"></h2>
+          <dl class="spec-list" data-profile-view>
+            <div class="spec-row"><dt>Email</dt><dd data-field="email"></dd></div>
+            <div class="spec-row"><dt>Phone</dt><dd data-field="phone"></dd></div>
+            <div class="spec-row"><dt>Address</dt><dd data-field="address"></dd></div>
+            <div class="spec-row"><dt>Date of birth</dt><dd data-field="dateOfBirth"></dd></div>
+            <div class="spec-row"><dt>Residency</dt><dd data-field="residency"></dd></div>
+            <div class="spec-row"><dt>Member since</dt><dd data-field="since"></dd></div>
+          </dl>
+
+          <form class="form profile-form" novalidate hidden data-profile-form aria-label="Edit profile">
+            <div class="form-alert" role="alert" data-form-alert hidden></div>
+            <div class="field">
+              <label class="field__label" for="p-name">Full name</label>
+              <div class="field__control"><input class="input" id="p-name" name="name" type="text" autocomplete="name" required maxlength="60" aria-describedby="pe-name" /></div>
+              <p class="field__error" id="pe-name" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-email">Email</label>
+              <div class="field__control"><input class="input" id="p-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="pe-email" /></div>
+              <p class="field__error" id="pe-email" data-error-for="email"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-phone">Phone</label>
+              <div class="field__control"><input class="input" id="p-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" aria-describedby="pe-phone" /></div>
+              <p class="field__error" id="pe-phone" data-error-for="phone"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-street">Street address</label>
+              <div class="field__control"><input class="input" id="p-street" name="addressStreet" type="text" autocomplete="street-address" maxlength="120" aria-describedby="pe-street" /></div>
+              <p class="field__error" id="pe-street" data-error-for="addressStreet"></p>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field__label" for="p-city">City</label>
+                <div class="field__control"><input class="input" id="p-city" name="addressCity" type="text" autocomplete="address-level2" maxlength="60" aria-describedby="pe-city" /></div>
+                <p class="field__error" id="pe-city" data-error-for="addressCity"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-postal">Postal code</label>
+                <div class="field__control"><input class="input" id="p-postal" name="addressPostal" type="text" autocomplete="postal-code" maxlength="12" aria-describedby="pe-postal" /></div>
+                <p class="field__error" id="pe-postal" data-error-for="addressPostal"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-residency">Country of residence</label>
+              <div class="field__control"><input class="input" id="p-residency" name="residency" type="text" autocomplete="country-name" maxlength="60" aria-describedby="pe-residency" /></div>
+              <p class="field__error" id="pe-residency" data-error-for="residency"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="p-dob">Date of birth</label>
+              <div class="field__control"><input class="input" id="p-dob" name="dateOfBirth" type="date" autocomplete="bday" aria-describedby="pe-dob" /></div>
+              <p class="field__error" id="pe-dob" data-error-for="dateOfBirth"></p>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn--primary btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Save changes</span></button>
+              <button class="btn btn--secondary" type="button" data-cancel>Cancel</button>
+            </div>
+          </form>
+
+          <div class="form-actions">
+            <button class="btn btn--primary" type="button" data-edit-profile>Edit profile</button>
+            <button class="btn btn--secondary" type="button" data-logout>Sign out</button>
+          </div>
+        </section>
+        <section class="account__card" aria-label="Your lists">
+          <a class="account__link" href="cart.html"><span><strong>Cart</strong><span class="small-meta" data-field="cart-count"></span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="account__link" href="wishlist.html"><span><strong>Wishlist</strong><span class="small-meta" data-field="wishlist-count"></span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          <a class="account__link" href="shop.html"><span><strong>Keep browsing</strong><span class="small-meta">Explore the full collection</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          <form class="form profile-form profile-form--password" novalidate data-password-form aria-labelledby="password-title">
+            <h2 class="block-title" id="password-title">Change password</h2>
+            <div class="form-alert" role="alert" data-form-alert hidden></div>
+            <div class="field">
+              <label class="field__label" for="pw-current">Current password</label>
+              <div class="field__control">
+                <input class="input" id="pw-current" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128" data-password-input aria-describedby="pwe-current" />
+                <button class="field__toggle" type="button" aria-label="Show passwords" aria-pressed="false" data-toggle-password><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg></button>
+              </div>
+              <p class="field__error" id="pwe-current" data-error-for="currentPassword"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="pw-new">New password</label>
+              <div class="field__control">
+                <input class="input" id="pw-new" name="newPassword" type="password" autocomplete="new-password" required maxlength="128" data-password-input aria-describedby="pwe-new pw-hint" />
+              </div>
+              <p class="field__error" id="pwe-new" data-error-for="newPassword"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="pw-confirm">Confirm new password</label>
+              <div class="field__control">
+                <input class="input" id="pw-confirm" name="confirmPassword" type="password" autocomplete="new-password" required maxlength="128" data-password-input aria-describedby="pwe-confirm" />
+              </div>
+              <p class="field__error" id="pwe-confirm" data-error-for="confirmPassword"></p>
+            </div>
+            <p class="caption-text" id="pw-hint">At least 8 characters, with a letter and a number. Other devices will be signed out.</p>
+            <button class="btn btn--primary btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Update password</span></button>
+          </form>
+        </section>
+      </div>
+
+      <section class="account__card seller-section" data-seller-section aria-labelledby="seller-title" hidden>
+        <p class="eyebrow">Marketplace</p>
+        <h2 class="block-title" id="seller-title">Sell on Furnora</h2>
+        <div data-seller-body>
+          <p class="section-text">Loading your seller setup…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/seller.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

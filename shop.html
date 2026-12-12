@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shop — Furnora</title>
+    <meta name="description" content="Explore the Furnora collection: furniture with a quiet presence, natural textures, and pieces you can preview in 3D." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <link rel="stylesheet" href="css/marketplace.css" />
+  </head>
+  <body data-page="shop">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main">
+      <section class="page-intro container" aria-labelledby="shop-title">
+        <p class="eyebrow">The Furnora collection</p>
+        <h1 class="page-title page-title--lg" id="shop-title">Explore Our Collection</h1>
+        <p class="body-text">Furniture with a quiet presence. Discover considered forms, natural textures, and pieces that feel like home.</p>
+        <img class="page-intro__image" src="assets/images/rooms/living-room.webp" alt="" width="900" height="1157" />
+      </section>
+
+      <section class="catalog container section-bottom" aria-label="Furniture catalogue" data-shop-page>
+        <div class="catalog__toolbar">
+          <form class="search-field catalog__search" role="search" data-shop-search>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <label class="visually-hidden" for="shop-search">Search the collection</label>
+            <input class="search-field__input" id="shop-search" type="search" maxlength="100" placeholder="Search by name, material or style" autocomplete="off" data-shop-search-input />
+          </form>
+          <label class="mp-city-select" for="filter-city">City
+            <select class="select" id="filter-city" data-city-select>
+              <option value="Lahore" selected>Lahore</option>
+              <option value="Karachi">Karachi</option>
+              <option value="Islamabad">Islamabad</option>
+              <option value="Rawalpindi">Rawalpindi</option>
+              <option value="Faisalabad">Faisalabad</option>
+              <option value="Multan">Multan</option>
+            </select>
+          </label>
+          <button class="btn btn--secondary catalog__filter-toggle" type="button" aria-expanded="false" aria-controls="shop-filters" data-filter-toggle>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"></use></svg>Filters <span class="catalog__badge" data-filter-badge hidden>0</span>
+          </button>
+          <div class="catalog__sorting">
+            <p class="meta-text" data-product-count aria-live="polite"></p>
+            <div class="dropdown" data-sort>
+              <button class="dropdown__trigger" type="button" aria-haspopup="listbox" aria-expanded="false" data-sort-trigger>
+                <span data-sort-label>Sort: Newest</span>
+                <svg class="icon icon--sm dropdown__chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+              </button>
+              <ul class="dropdown__menu" role="listbox" aria-label="Sort products" data-sort-menu></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog__filters" id="shop-filters" data-filters>
+          <div class="filter-block">
+            <span class="label-text">Room</span>
+            <div class="chip-group" role="group" aria-label="Filter by room" data-room-filters></div>
+          </div>
+          <div class="filter-block">
+            <label class="label-text" for="filter-category">Category</label>
+            <select class="select" id="filter-category" data-category-select></select>
+          </div>
+          <div class="filter-block">
+            <span class="label-text" id="price-label">Price (PKR)</span>
+            <div class="price-range" role="group" aria-labelledby="price-label">
+              <input class="input input--sm" type="text" inputmode="numeric" aria-label="Minimum price" data-price-min />
+              <span aria-hidden="true">–</span>
+              <input class="input input--sm" type="text" inputmode="numeric" aria-label="Maximum price" data-price-max />
+            </div>
+          </div>
+          <div class="filter-block">
+            <label class="label-text" for="filter-condition">Condition</label>
+            <select class="select" id="filter-condition" data-condition-select>
+              <option value="">New &amp; used</option>
+              <option value="new">New</option>
+              <option value="used">Used</option>
+            </select>
+          </div>
+          <div class="filter-block">
+            <label class="label-text" for="filter-material">Material</label>
+            <select class="select" id="filter-material" data-material-select>
+              <option value="">All materials</option>
+              <option value="Sheesham">Sheesham</option>
+              <option value="Walnut">Walnut</option>
+              <option value="Oak">Oak</option>
+              <option value="Fabric">Fabric</option>
+              <option value="Leather">Leather</option>
+              <option value="Metal">Metal</option>
+            </select>
+          </div>
+          <div class="filter-block">
+            <label class="label-text" for="filter-rating">Seller rating</label>
+            <select class="select" id="filter-rating" data-rating-select>
+              <option value="">Any rating</option>
+              <option value="4">4★ &amp; above</option>
+            </select>
+          </div>
+          <div class="filter-block">
+            <label class="label-text" for="filter-3d"><input type="checkbox" id="filter-3d" data-has3d /> 3D available only</label>
+          </div>
+          <button class="link-btn catalog__clear" type="button" data-clear-filters hidden>Clear all</button>
+        </div>
+
+        <p class="catalog__search-note" data-search-note hidden>Showing results for “<strong data-search-term></strong>”</p>
+
+        <div class="product-grid" data-shop-grid></div>
+
+        <div class="empty-state" data-shop-empty hidden>
+          <svg class="icon icon--xl" aria-hidden="true"><use href="#i-search"></use></svg>
+          <h2 class="empty-state__title" data-empty-title></h2>
+          <p class="section-text" data-empty-text></p>
+          <button class="btn btn--secondary" type="button" data-clear-filters>Clear search &amp; filters</button>
+        </div>
+        <p class="catalog__end" data-catalog-end></p>
+      </section>
+
+      <section class="reminder" aria-labelledby="reminder-title">
+        <div class="container reminder__inner">
+          <div>
+            <h2 class="reminder__title" id="reminder-title">Good design. A better fit.</h2>
+            <p class="section-text">Look for the AR Available badge to preview a piece in your space.</p>
+          </div>
+          <a class="btn btn--secondary" href="ar-viewer.html?id=sora-lounge-chair"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg>Explore AR Experience</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Messages — Furnora</title>
+    <meta name="description" content="Chat with buyers and sellers about furniture on Furnora." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <style>
+      /* Chat layout only — same tokens as the rest of the storefront. */
+      .chat { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+      .chat__banner { display: flex; gap: var(--space-3); align-items: flex-start; margin-bottom: var(--space-6); padding: var(--space-4) var(--space-5); background: var(--color-secondary-tint); border: 1px solid var(--color-border); font-size: var(--fs-13); line-height: var(--lh-snug); color: var(--color-text); }
+      .chat__banner strong { font-weight: var(--fw-semibold); }
+      .chat__panel { background: var(--color-surface); border: 1px solid var(--color-border); }
+      .chat__inbox { display: flex; flex-direction: column; min-height: 560px; max-height: 720px; }
+      .chat__inbox-head { padding: var(--space-4); border-bottom: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-3); }
+      .chat__filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+      .chat__filter { min-height: 32px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-pill); font-size: var(--fs-12); font-weight: var(--fw-medium); color: var(--color-text-secondary); background: var(--color-surface); }
+      .chat__filter[aria-pressed="true"] { background: var(--color-text); color: var(--color-on-dark); border-color: var(--color-text); }
+      .chat__list { overflow-y: auto; flex: 1; }
+      .chat__row { display: flex; gap: var(--space-3); width: 100%; padding: var(--space-4); text-align: left; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+      .chat__row:hover { background: var(--color-background); }
+      .chat__row.is-active { background: var(--color-surface-muted); box-shadow: inset 3px 0 0 var(--color-primary); }
+      .chat__avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--color-secondary); color: var(--color-on-dark); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: var(--fs-17); }
+      .chat__row-body { min-width: 0; flex: 1; }
+      .chat__row-top { display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
+      .chat__row-name { font-weight: var(--fw-semibold); font-size: var(--fs-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .chat__row-time { flex: none; font-size: var(--fs-11); color: var(--color-text-secondary); }
+      .chat__row-product { display: flex; align-items: center; gap: var(--space-2); margin-top: 2px; font-size: var(--fs-12); color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .chat__row-product img { width: 28px; height: 28px; object-fit: cover; background: var(--color-surface-muted); flex: none; }
+      .chat__row-last { margin-top: 2px; font-size: var(--fs-13); color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .chat__row-last.is-unread { color: var(--color-text); font-weight: var(--fw-semibold); }
+      .chat__unread { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-dark); font-size: var(--fs-11); font-weight: var(--fw-semibold); }
+      .chat__thread { display: flex; flex-direction: column; min-height: 560px; max-height: 720px; }
+      .chat__product { display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); background: var(--color-surface-muted); }
+      .chat__product img { width: 64px; height: 64px; object-fit: cover; background: var(--color-surface); border: 1px solid var(--color-border); flex: none; }
+      .chat__product-name { font-family: var(--font-display); font-size: var(--fs-17); line-height: var(--lh-snug); }
+      .chat__product-price { font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--color-primary-pressed); }
+      .chat__role { display: inline-block; margin-top: 2px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--color-secondary-tint); color: var(--color-secondary); font-size: var(--fs-11); font-weight: var(--fw-medium); }
+      .chat__messages { flex: 1; overflow-y: auto; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); background: var(--color-background); }
+      .chat__day { text-align: center; font-size: var(--fs-11); color: var(--color-text-secondary); }
+      .chat__msg { max-width: 72%; padding: var(--space-3) var(--space-4); font-size: var(--fs-14); line-height: var(--lh-snug); background: var(--color-surface); border: 1px solid var(--color-border); align-self: flex-start; }
+      .chat__msg--mine { align-self: flex-end; background: var(--color-secondary-tint); border-color: var(--color-secondary-tint); }
+      .chat__msg img { display: block; max-width: 100%; height: auto; }
+      .chat__msg-meta { display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: 4px; font-size: var(--fs-11); color: var(--color-text-secondary); }
+      .chat__msg--mine .chat__msg-meta { color: var(--color-secondary); }
+      .chat__ticks { font-weight: var(--fw-semibold); }
+      .chat__ticks.is-read { color: var(--color-primary); }
+      .chat__quick { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+      .chat__composer { padding: var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-surface); display: flex; flex-direction: column; gap: var(--space-3); }
+      .chat__composer-row { display: flex; gap: var(--space-3); align-items: flex-end; }
+      .chat__composer-row .input { flex: 1; }
+      .chat__attach-preview { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-12); color: var(--color-text-secondary); }
+      .chat__attach-preview img { width: 48px; height: 48px; object-fit: cover; border: 1px solid var(--color-border); }
+      .chat__empty { padding: var(--space-10) var(--space-6); text-align: center; color: var(--color-text-secondary); font-size: var(--fs-14); line-height: var(--lh-body); }
+      .chat__empty h2 { font-family: var(--font-display); font-size: var(--fs-24); color: var(--color-text); margin-bottom: var(--space-2); }
+      @media (max-width: 900px) {
+        .chat { grid-template-columns: 1fr; }
+        .chat__inbox { min-height: 0; max-height: none; }
+        .chat__thread { min-height: 480px; max-height: none; }
+        .chat--thread-open .chat__inbox-wrap { display: none; }
+        .chat__back { display: inline-flex !important; }
+      }
+      .chat__back { display: none; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+    </style>
+  </head>
+  <body data-page="chat">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section" data-chat-page>
+      <header class="page-header">
+        <p class="eyebrow">Marketplace</p>
+        <h1 class="page-title page-title--md">Messages</h1>
+      </header>
+
+      <div class="chat__banner" role="note">
+        <p><strong>Keep your chat and payment on Furnora</strong> — you're protected if something goes wrong. Never pay outside the platform.</p>
+      </div>
+
+      <button class="btn btn--secondary btn--sm chat__back" type="button" data-chat-back>← All messages</button>
+
+      <div class="chat" data-chat-layout>
+        <div class="chat__inbox-wrap">
+          <section class="chat__panel chat__inbox" aria-label="Conversations">
+            <div class="chat__inbox-head">
+              <label class="visually-hidden" for="chat-search">Search conversations</label>
+              <input class="input" id="chat-search" type="search" placeholder="Search by name or product" autocomplete="off" data-chat-search />
+              <div class="chat__filters" role="group" aria-label="Filter conversations">
+                <button class="chat__filter" type="button" data-chat-filter="all" aria-pressed="true">All</button>
+                <button class="chat__filter" type="button" data-chat-filter="unread" aria-pressed="false">Unread</button>
+                <button class="chat__filter" type="button" data-chat-filter="buying" aria-pressed="false">Buying</button>
+                <button class="chat__filter" type="button" data-chat-filter="selling" aria-pressed="false">Selling</button>
+              </div>
+            </div>
+            <div class="chat__list" data-chat-list aria-live="polite"></div>
+          </section>
+        </div>
+
+        <section class="chat__panel chat__thread" aria-label="Conversation" data-chat-thread>
+          <div class="chat__empty" data-chat-empty>
+            <h2>Pick a conversation</h2>
+            <p>Choose a chat on the left to read and reply, or start one from a product page.</p>
+          </div>
+          <div data-chat-thread-body hidden>
+            <div class="chat__product" data-chat-product></div>
+            <div class="chat__messages" data-chat-messages aria-live="polite"></div>
+            <div class="chat__quick" data-chat-quick>
+              <button class="btn btn--secondary btn--sm" type="button" data-quick-reply="Is this available?">Is this available?</button>
+              <button class="btn btn--secondary btn--sm" type="button" data-quick-reply="Can you deliver to DHA Lahore?">Can you deliver to DHA Lahore?</button>
+              <button class="btn btn--secondary btn--sm" type="button" data-quick-reply="What's your best price?">What's your best price?</button>
+            </div>
+            <form class="chat__composer" data-chat-composer novalidate>
+              <div class="chat__attach-preview" data-chat-attach-preview hidden></div>
+              <div class="chat__composer-row">
+                <label class="btn btn--secondary btn--sm" for="chat-file">Attach photo<input class="visually-hidden" id="chat-file" type="file" accept="image/jpeg,image/png,image/webp" data-chat-file /></label>
+                <label class="visually-hidden" for="chat-input">Write a message</label>
+                <input class="input" id="chat-input" type="text" placeholder="Write a message…" autocomplete="off" maxlength="1000" data-chat-input />
+                <button class="btn btn--primary" type="submit" data-chat-send>Send</button>
+              </div>
+              <div class="chat__composer-row">
+                <label class="visually-hidden" for="chat-image-url">Or paste an image link</label>
+                <input class="input" id="chat-image-url" type="url" placeholder="Or paste an image link to send as a photo" autocomplete="off" data-chat-image-url />
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/chat.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

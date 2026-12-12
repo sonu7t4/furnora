@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seller plans &amp; pricing — Furnora</title>
+    <meta name="description" content="Compare Furnora seller plans: Basic, Pro and Premium." />
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400&display=swap" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/chatbot.css" />
+    <style>
+      /* Pricing (Part D) — page-local, using the existing tokens. */
+      .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); margin-top: var(--space-10); }
+      .plan-card { position: relative; background: var(--color-surface); border: 1px solid var(--color-border); padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+      .plan-card--popular { border: 2px solid var(--color-primary); }
+      .plan-card--current { background: var(--color-surface-muted); }
+      .plan-card__flag { position: absolute; top: -14px; left: var(--space-6); background: var(--color-primary); color: var(--color-on-dark); }
+      .plan-card__flag--current { background: var(--color-secondary); }
+      .plan-card__price { font-family: var(--font-display); font-size: var(--fs-28); line-height: var(--lh-heading); }
+      .meter { margin-bottom: var(--space-4); }
+      .meter__row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-14); margin-bottom: var(--space-2); }
+      .meter__track { height: 8px; background: var(--color-surface-muted); }
+      .meter__fill { display: block; height: 100%; background: var(--color-secondary); }
+      @media (max-width: 860px) { .plan-grid { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+  </head>
+  <body data-page="pricing">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-site-header></header>
+
+    <main id="main" class="container page-section">
+      <header class="page-header">
+        <p class="eyebrow">Seller plans</p>
+        <h1 class="page-title">Pick a plan that grows with your store.</h1>
+        <p class="section-text">Start free. Every plan includes cash on delivery and the Top Seller badge — earned, never bought. During our launch period all plans are free and no commission is charged.</p>
+      </header>
+
+      <div class="plan-grid" data-plans></div>
+
+      <section class="dash-card" style="margin-top: var(--space-10); background: var(--color-surface); border: 1px solid var(--color-border); padding: var(--space-8);" aria-label="Current usage">
+        <div data-plan-usage>
+          <p class="section-text">Sign in to see your current usage.</p>
+        </div>
+      </section>
+
+      <section class="dash-card" data-upgrade hidden style="margin-top: var(--space-10); background: var(--color-surface); border: 1px solid var(--color-border); padding: var(--space-8);" aria-labelledby="upgrade-title">
+        <h2 class="block-title" id="upgrade-title" data-upgrade-title>Upgrade your plan</h2>
+        <div data-upgrade-summary></div>
+        <form class="form" novalidate data-upgrade-form>
+          <div class="form-alert" role="alert" data-upgrade-alert hidden></div>
+          <div class="field">
+            <label class="field__label" for="up-method">Pay with</label>
+            <div class="field__control">
+              <select class="input" id="up-method" name="method">
+                <option value="jazzcash">JazzCash</option>
+                <option value="easypaisa">Easypaisa</option>
+                <option value="card">Debit / Credit card</option>
+              </select>
+            </div>
+            <p class="caption-text">Charged monthly. Cancel any time — you keep your listings until the plan ends.</p>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--primary btn--spinner" type="submit"><span class="btn__spinner" aria-hidden="true"></span><span data-label>Confirm upgrade</span></button>
+          </div>
+        </form>
+        <div data-upgrade-done hidden></div>
+      </section>
+
+      <section style="margin-top: var(--space-10);" aria-label="Plan notes">
+        <h2 class="block-title">Good to know</h2>
+        <ul class="section-text">
+          <li>Launch offer: no commission and no plan fees for now. After the launch period, commission is 7% after your first 3 free sales — free sales and the 3 free Basic listings are separate counters.</li>
+          <li>Photo-to-3D: your first 3 conversions are free, then Rs. 1,000 per model. Pro includes 10 a month, Premium unlimited.</li>
+          <li>Promoted listings are always labelled “Promoted” for buyers.</li>
+          <li>Top Seller is earned — 20+ delivered sales, 4.5+ rating, under 24-hour response time, under 2% cancellations — and can never be bought.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-site-footer></footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/icons.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/notify.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/model-viewer.js" defer></script>
+    <script src="js/products.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/wishlist.js" defer></script>
+    <script src="js/auth-pages.js" defer></script>
+    <script src="js/reveal.js" defer></script>
+    <script src="js/chatbot.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+    <script src="js/seller.js" defer></script>
+    <script src="js/pricing.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>

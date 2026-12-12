@@ -1,0 +1,289 @@
+/* ==========================================================================
+   Furnora — Marketplace buyer styles (Part C)
+   Small add-on only: reuses the existing tokens, never introduces a palette.
+   ========================================================================== */
+
+.mp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.mp-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-medium);
+  line-height: 1.6;
+}
+
+.mp-badge--top {
+  background: var(--color-secondary-tint);
+  color: var(--color-secondary);
+}
+
+.mp-badge--promoted {
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+.mp-badge--3d,
+.mp-badge--verified {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.mp-verified {
+  color: var(--color-secondary);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.mp-seller-line {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-13);
+  line-height: var(--lh-snug);
+}
+
+.mp-seller-line + .mp-seller-line {
+  margin-top: var(--space-1);
+}
+
+/* Buyer / seller switch inside the account menu */
+.mp-mode-switch {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mp-mode-switch .mp-mode-btn {
+  flex: 1;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-13);
+  cursor: pointer;
+}
+
+.mp-mode-switch .mp-mode-btn[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+/* Seller card (product page, home strip, storefront) */
+.mp-seller-card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.mp-seller-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mp-seller-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-regular);
+}
+
+.mp-seller-card__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mp-seller-card .button-row {
+  margin-top: var(--space-4);
+}
+
+/* City selector in the hero / shop toolbar */
+.mp-city-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-14);
+  color: var(--color-text-secondary);
+}
+
+.mp-city-select select {
+  min-width: 160px;
+}
+
+/* Order status timeline */
+.mp-timeline {
+  list-style: none;
+  margin: var(--space-4) 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mp-timeline__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-13);
+}
+
+.mp-timeline__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--fs-12);
+}
+
+.mp-timeline__step.is-done {
+  color: var(--color-secondary);
+}
+
+.mp-timeline__step.is-done .mp-timeline__dot {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-on-dark);
+}
+
+.mp-timeline__step.is-current {
+  color: var(--color-text);
+  font-weight: var(--fw-semibold);
+}
+
+.mp-timeline__step.is-current .mp-timeline__dot {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+/* Review breakdown bars + review cards */
+.mp-review-bars {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 320px;
+  margin-top: var(--space-3);
+}
+
+.mp-review-bar {
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-13);
+  color: var(--color-text-secondary);
+}
+
+.mp-review-bar__track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.mp-review-bar__track span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.mp-reviews__average {
+  font-family: var(--font-display);
+  font-size: var(--fs-30);
+  margin: 0;
+}
+
+.mp-review {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.mp-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: 0 0 var(--space-1);
+}
+
+.mp-review__stars {
+  color: var(--color-primary);
+  letter-spacing: 1px;
+}
+
+.mp-review__photo {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  margin-right: var(--space-2);
+}
+
+.mp-review__reply {
+  padding: var(--space-3);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+/* Delivery / checkout notes */
+.mp-delivery-note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-14);
+  line-height: var(--lh-snug);
+}
+
+.mp-delivery-note[disabled],
+.mp-delivery-note.is-disabled {
+  opacity: 0.6;
+}
+
+/* Orders list */
+.mp-order {
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.mp-order__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.mp-order__number {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-regular);
+}
+
+.mp-order__total {
+  font-weight: var(--fw-semibold);
+}
